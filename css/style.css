@@ -97,3 +97,7 @@ textarea{min-height:84px;resize:vertical}
 .toast{position:fixed;right:18px;bottom:18px;left:18px;max-width:420px;margin-left:auto;background:#19c8a9;
   color:#04231d;font-weight:800;border-radius:12px;padding:13px 16px;opacity:0;transition:.25s;z-index:50}
 .toast.show{opacity:1}
+
+.status-pill{display:inline-block;border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px}
+.status-pill.ok{background:#e6f7ee;color:#067647;border:1px solid #32b67a}
+.status-pill.off{background:#fff1f0;color:#b42318;border:1px solid #f97066}
