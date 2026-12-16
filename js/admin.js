@@ -6,6 +6,11 @@
     setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
   function save(msg) {
+    // Après chaque modification du dashboard, les écrans rechargent
+    // toute la page en anti-cache : ils affichent toujours la
+    // dernière version, sans attendre la synchro.
+    state.commands = state.commands || {};
+    state.commands.reloadAll = Date.now();
     SignageStore.save(state);
     if (msg) toast(msg);
     render();
