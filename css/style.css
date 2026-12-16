@@ -116,3 +116,19 @@ textarea{min-height:84px;resize:vertical}
 @keyframes wxdrift{from{transform:translateX(-2px)}to{transform:translateX(3px)}}
 @keyframes wxfall{0%{transform:translateY(-3px);opacity:0}35%{opacity:1}100%{transform:translateY(5px);opacity:0}}
 @keyframes wxflash{0%,55%{opacity:1}60%,100%{opacity:.25}}
+
+/* ---------- Backoffice : même thème AVL InfoWall ---------- */
+.admin-body{background:linear-gradient(100deg,rgba(0,70,150,.88),rgba(0,110,190,.80) 55%,rgba(0,150,180,.72)),url(../assets/bg-dome.jpg) center/cover fixed no-repeat;color:#fff;font-family:Roboto,Arial,Helvetica,sans-serif}
+.admin-logo{height:44px;vertical-align:middle;margin-right:10px}
+.admin-sub{font-weight:300;opacity:.85}
+.admin-body .card{background:rgba(0,70,140,.42);border:2px solid #fff;border-radius:6px;color:#fff}
+.admin-body .card h2{letter-spacing:.12em;text-transform:uppercase;font-size:17px}
+.admin-body input,.admin-body select,.admin-body textarea{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.65);color:#fff;border-radius:4px}
+.admin-body select option{color:#111}
+.admin-body .btn{background:#ffd400;color:#111;border-radius:4px}
+.admin-body .btn.secondary{background:transparent;color:#fff;border:2px solid #fff}
+.admin-body .btn.danger{background:#e5484d;color:#fff}
+.admin-body .muted{color:rgba(255,255,255,.85)}
+.admin-body .screenbox,.admin-body .slideitem{background:rgba(0,60,120,.45);border:1px solid rgba(255,255,255,.65);border-radius:6px}
+.admin-body .preview{border:2px solid #fff;border-radius:6px}
+.admin-body a{color:#ffe45c}
