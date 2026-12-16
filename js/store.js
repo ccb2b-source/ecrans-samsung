@@ -66,12 +66,16 @@
 
   function headers(extra) {
     var c = window.SIGNAGE_CONFIG;
-    var token = sessionStorage.getItem("signage_access_token") || c.supabaseAnonKey;
-    return Object.assign({
+    var token = sessionStorage.getItem("signage_access_token");
+    var h = {
       "apikey": c.supabaseAnonKey,
-      "Authorization": "Bearer " + token,
       "Content-Type": "application/json"
-    }, extra || {});
+    };
+    // La clé publishable n'est PAS un jeton Bearer : l'envoyer en
+    // Authorization donne HTTP 401 sur les écrans non connectés (TV).
+    // Seul un vrai jeton de session admin va en Authorization.
+    if (token && token.indexOf("eyJ") === 0) h["Authorization"] = "Bearer " + token;
+    return Object.assign(h, extra || {});
   }
 
   window.__signageDiag = { sync: "en attente", at: 0, error: "" };
