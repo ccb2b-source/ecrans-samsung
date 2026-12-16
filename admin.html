@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backoffice écrans</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="admin-head">
+    <div><h1>Backoffice écrans</h1><div class="muted" id="modeLabel"></div></div>
+    <div class="row" style="flex:0 1 auto">
+      <a class="btn secondary" href="display.html?screen=1" target="_blank" style="text-decoration:none">Ouvrir écran 1</a>
+      <button class="btn" id="reloadAll">Actualiser les 4 écrans</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Aperçu en direct</h2>
+    <iframe class="preview" src="display.html?screen=1&preview=1" title="Aperçu"></iframe>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Envoyer un message</h2>
+      <label>Texte du message</label>
+      <textarea id="msgText" placeholder="Ex. Réunion déplacée à 15h00"></textarea>
+      <div class="row">
+        <div><label>Affichage</label><select id="msgMode"><option value="banner">Bandeau</option><option value="full">Plein écran urgent</option></select></div>
+        <div><label>Écrans</label><select id="msgTarget"><option value="all">Les 4 écrans</option><option value="1">Écran 1</option><option value="2">Écran 2</option><option value="3">Écran 3</option><option value="4">Écran 4</option></select></div>
+        <div><label>Durée</label><select id="msgDuration"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="3600">1 heure</option><option value="86400">24 heures</option></select></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="sendMsg">Envoyer maintenant</button>
+        <button class="btn danger" id="clearMsg">Retirer le message</button>
+      </div>
+      <p class="muted" id="activeMsg"></p>
+    </section>
+
+    <section class="card">
+      <h2>Écrans</h2>
+      <div class="screens" id="screens"></div>
+      <p class="muted">En mode démo local, le statut vient du même navigateur. Avec Supabase, il vient des 4 Samsung.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Réglages d’affichage</h2>
+      <label>Nom affiché</label><input id="brand">
+      <div class="row">
+        <div><label>Ville météo</label><input id="city"></div>
+        <div><label>Durée par actualité (secondes)</label><input id="slideSeconds" type="number" min="5" max="120"></div>
+      </div>
+      <div class="row">
+        <div><label>Latitude</label><input id="latitude" type="number" step="any"></div>
+        <div><label>Longitude</label><input id="longitude" type="number" step="any"></div>
+      </div>
+      <label>Texte du bandeau défilant</label><textarea id="ticker"></textarea>
+      <label>Catégories</label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="catIt"> IT</label>
+        <label class="check"><input type="checkbox" id="catIa"> IA</label>
+        <label class="check"><input type="checkbox" id="catAuto"> Automobile</label>
+      </div>
+      <button class="btn" id="saveSettings" style="margin-top:16px">Enregistrer les réglages</button>
+    </section>
+
+    <section class="card">
+      <h2>Annonces personnalisées</h2>
+      <label>Titre</label><input id="slideTitle" placeholder="Ex. Bienvenue">
+      <label>Texte</label><textarea id="slideText" placeholder="Texte de l’annonce"></textarea>
+      <label>URL d’image (optionnel)</label><input id="slideImage" placeholder="https://…">
+      <button class="btn" id="addSlide" style="margin-top:14px">Ajouter à la rotation</button>
+      <div id="slides"></div>
+    </section>
+  </div>
+
+  <section class="card" id="supabaseCard">
+    <h2>Connexion Supabase</h2>
+    <p class="muted" id="supabaseHelp"></p>
+    <div class="row">
+      <div><label>E-mail admin</label><input id="email" type="email" autocomplete="username"></div>
+      <div><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="login">Se connecter</button>
+      <button class="btn secondary" id="logout">Se déconnecter</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

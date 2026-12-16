@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affichage écrans</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="display">
+  <div class="topbar">
+    <div>
+      <div class="brand" id="brand">Info <span>Écrans</span></div>
+      <div class="muted" id="screenLabel"></div>
+    </div>
+    <div class="weather">
+      <div><div class="temp" id="temp">--°</div><div class="city" id="weatherCity">Météo</div></div>
+      <div id="weatherText" class="muted">Chargement…</div>
+    </div>
+    <div class="clockbox"><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
+  </div>
+
+  <div class="main">
+    <section class="hero" id="hero">
+      <img id="heroImg" alt="">
+      <div class="shade"></div>
+      <div class="content" id="heroContent">
+        <span class="badge" id="badge">Actualité</span>
+        <h1 id="title">Chargement des actualités…</h1>
+        <p id="summary"></p>
+        <div class="source" id="source"></div>
+      </div>
+    </section>
+    <aside class="side"><h2>À suivre</h2><div id="nextList"></div></aside>
+  </div>
+
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="ticker"><span id="ticker"></span></div>
+</div>
+
+<div id="messageBanner" class="message-banner hidden"></div>
+<div id="messageFull" class="message-full hidden"><div class="label">Message</div><div class="text" id="messageFullText"></div></div>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/display.js"></script>
+</body>
+</html>
