@@ -9,13 +9,13 @@
   var currentTitle = "";
 
   var el = {};
-  ["brand","screenLabel","temp","weatherCity","weatherText","clock","date","hero","heroImg","heroContent","badge","title","summary","source","nextList","progressBar","ticker","messageBanner","messageFull","messageFullText"]
+  ["brand","screenLabel","temp","weatherCity","weatherText","weatherIcon","clock","date","hero","heroImg","heroContent","badge","title","summary","source","nextList","progressBar","ticker","messageBanner","messageFull","messageFullText"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
   function renderDiag() {
     var diag = window.__signageDiag || {};
     var when = diag.at ? new Date(diag.at).toLocaleTimeString("fr-FR") : "--:--:--";
     el.screenLabel.textContent = (preview ? "Aperçu backoffice" : "Écran " + screenId)
-      + " • v15 • synchro " + (diag.sync || "?") + " " + when
+      + " • v16 • synchro " + (diag.sync || "?") + " " + when
       + (diag.error ? " (" + diag.error + ")" : "");
   }
   renderDiag();
@@ -141,6 +141,28 @@
   }
 
   var weatherCodes = {0:"Ciel dégagé",1:"Peu nuageux",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard",51:"Bruine",53:"Bruine",55:"Bruine",61:"Pluie faible",63:"Pluie",65:"Pluie forte",80:"Averses",81:"Averses",82:"Averses fortes",95:"Orage"};
+  function wxIcon(kind) {
+    var sun = '<svg viewBox="0 0 64 64"><g class="wx-rays" stroke="#ffd400" stroke-width="4" stroke-linecap="round">'
+      + '<line x1="32" y1="4" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="60"/>'
+      + '<line x1="4" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="60" y2="32"/>'
+      + '<line x1="12" y1="12" x2="18" y2="18"/><line x1="46" y1="46" x2="52" y2="52"/>'
+      + '<line x1="52" y1="12" x2="46" y2="18"/><line x1="18" y1="46" x2="12" y2="52"/></g>'
+      + '<circle cx="32" cy="32" r="12" fill="#ffd400"/></svg>';
+    var cloud = '<svg viewBox="0 0 64 64"><g class="wx-cloud" fill="#fff">'
+      + '<circle cx="24" cy="38" r="12"/><circle cx="40" cy="32" r="15"/>'
+      + '<rect x="14" y="36" width="38" height="14" rx="7"/></g></svg>';
+    if (kind === "sun") return sun;
+    if (kind === "partly") return '<div class="wx-mini-sun">' + sun + '</div>' + cloud;
+    if (kind === "cloud" || kind === "fog") return cloud;
+    var drops = kind === "snow"
+      ? '<g fill="#fff"><circle class="wx-drop d1" cx="22" cy="54" r="3"/><circle class="wx-drop d2" cx="34" cy="54" r="3"/><circle class="wx-drop d3" cx="46" cy="54" r="3"/></g>'
+      : kind === "storm"
+      ? '<polygon class="wx-bolt" points="34,44 24,60 33,60 28,64 44,50 35,50 40,44" fill="#ffd400"/>'
+      : '<g stroke="#9fdcff" stroke-width="4" stroke-linecap="round"><line class="wx-drop d1" x1="22" y1="52" x2="19" y2="60"/><line class="wx-drop d2" x1="34" y1="52" x2="31" y2="60"/><line class="wx-drop d3" x1="46" y1="52" x2="43" y2="60"/></g>';
+    return '<svg viewBox="0 0 64 64"><g class="wx-cloud" fill="#fff">'
+      + '<circle cx="24" cy="34" r="11"/><circle cx="40" cy="28" r="14"/>'
+      + '<rect x="14" y="32" width="38" height="13" rx="6"/></g>' + drops + '</svg>';
+  }
   function loadWeather() {
     var s = state.settings;
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(s.latitude)
@@ -148,6 +170,13 @@
       + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto";
     fetch(url).then(function (r) { return r.json(); }).then(function (d) {
       el.temp.textContent = Math.round(d.current.temperature_2m) + "°C";
+      var wc = d.current.weather_code;
+      var wx = wc === 0 ? "sun" : wc <= 2 ? "partly" : wc === 3 ? "cloud"
+        : (wc === 45 || wc === 48) ? "fog"
+        : (wc >= 71 && wc <= 77) || wc === 85 || wc === 86 ? "snow"
+        : wc >= 95 ? "storm" : "rain";
+      el.weatherIcon.className = "wx wx-" + wx;
+      el.weatherIcon.innerHTML = wxIcon(wx);
       el.weatherText.textContent = (weatherCodes[d.current.weather_code] || "Météo")
         + " · Min " + Math.round(d.daily.temperature_2m_min[0]) + "° / Max " + Math.round(d.daily.temperature_2m_max[0]) + "°";
     }).catch(function () { el.weatherText.textContent = "Météo indisponible"; });
