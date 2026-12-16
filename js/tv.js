@@ -15,7 +15,7 @@
       var s = document.createElement("span");
       s.className = "w";
       s.textContent = word;
-      if (changed) s.style.animationDelay = (.35 + i * .06) + "s";
+      if (changed) s.style.animationDelay = Math.min(.3 + i * .04, 1.1) + "s";
       else { s.style.animation = "none"; s.style.opacity = 1; }
       h.appendChild(s);
       h.appendChild(document.createTextNode(" "));
