@@ -32,17 +32,27 @@
     return out;
   }
 
+  function priorityItem() {
+    var p = state.prioritySlide;
+    if (!p || Date.now() > (p.until || 0)) return null;
+    var slide = (state.slides || []).filter(function (s) { return s.id === p.id && s.active; })[0];
+    if (!slide) return null;
+    return { category: "custom", title: slide.title, summary: slide.text, source: state.settings.brand, image: slide.image || "" };
+  }
+
   function renderSlide() {
     var list = playlist();
-    if (!list.length) return;
+    if (!list.length && !priorityItem()) return;
     var seconds = Math.max(5, Number(state.settings.slideSeconds) || 15);
     var slot = Math.floor(Date.now() / (seconds * 1000));
-    var index = ((slot % list.length) + list.length) % list.length;
+    var index = list.length ? ((slot % list.length) + list.length) % list.length : 0;
     var elapsed = (Date.now() % (seconds * 1000)) / (seconds * 1000);
     el.progressBar.style.width = (elapsed * 100) + "%";
-    if (index === currentIndex) return;
-    currentIndex = index;
-    var item = list[index];
+    var prio = priorityItem();
+    var key = prio ? "prio:" + prio.title : "slot:" + index + ":" + list.length;
+    if (key === currentIndex) return;
+    currentIndex = key;
+    var item = prio || list[index];
     currentTitle = item.title || "";
     el.badge.textContent = categoryLabel(item.category);
     el.badge.className = "badge " + item.category;
@@ -54,7 +64,7 @@
     el.heroContent.classList.remove("fade"); void el.heroContent.offsetWidth; el.heroContent.classList.add("fade");
 
     el.nextList.innerHTML = "";
-    for (var i = 1; i <= 3; i++) {
+    for (var i = 1; i <= 3 && list.length; i++) {
       var n = list[(index + i) % list.length];
       var div = document.createElement("div"); div.className = "next";
       var cat = document.createElement("div"); cat.className = "cat " + n.category; cat.textContent = categoryLabel(n.category);
@@ -134,6 +144,13 @@
   setInterval(loadWeather, 30 * 60 * 1000);
   setInterval(loadNews, 10 * 60 * 1000);
   setInterval(function () { SignageStore.pullRemote(); }, 5000);
+  // Secours synchro : certains navigateurs TV ne livrent ni l'événement
+  // storage ni BroadcastChannel entre onglets. On relit l'état local
+  // toutes les 2 secondes et on applique s'il a changé.
+  setInterval(function () {
+    var fresh = SignageStore.load();
+    if ((fresh.updatedAt || 0) !== (state.updatedAt || 0)) applyState(fresh);
+  }, 2000);
   if (!preview) setInterval(function () { SignageStore.heartbeat(screenId, currentTitle); }, 10000);
   SignageStore.pullRemote();
 })();

@@ -16,7 +16,7 @@
     var logged = !!sessionStorage.getItem("signage_access_token");
     $("modeLabel").textContent = configured
       ? (logged ? "Mode Supabase connecté — les changements partent vers les écrans." : "Supabase configuré — connecte-toi pour envoyer vers les écrans.")
-      : "Mode démo local — ouvre l’écran dans ce même navigateur pour tester. Branche Supabase pour les vrais Samsung.";
+      : "Mode démo local — les changements n’apparaissent que sur les écrans ouverts dans CE navigateur. Pour piloter les Samsung depuis ton téléphone, il faut brancher Supabase.";
     $("supabaseHelp").textContent = configured
       ? "Utilise le compte admin créé dans Supabase Auth."
       : "Non configuré : remplis js/config.js après avoir exécuté supabase/schema.sql. Voir README.md.";
@@ -113,7 +113,10 @@
   $("addSlide").onclick = function () {
     var title = $("slideTitle").value.trim(), text = $("slideText").value.trim();
     if (!title) { toast("Donne un titre à l’annonce"); return; }
-    state.slides.push({ id: String(Date.now()), title: title, text: text, image: $("slideImage").value.trim(), active: true });
+    var slide = { id: String(Date.now()), title: title, text: text, image: $("slideImage").value.trim(), active: true };
+    state.slides.push(slide);
+    // Affichage immédiat sur les écrans, puis retour à la rotation.
+    state.prioritySlide = { id: slide.id, until: Date.now() + Math.max(10, Number(state.settings.slideSeconds) || 15) * 1000 };
     $("slideTitle").value = ""; $("slideText").value = ""; $("slideImage").value = "";
     save("Annonce ajoutée");
   };
