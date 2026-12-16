@@ -93,8 +93,12 @@
       .then(function (rows) {
         if (!rows || !rows[0] || !rows[0].data) return null;
         var remote = rows[0].data;
-        var local = load();
-        if ((remote.updatedAt || 0) > (local.updatedAt || 0)) {
+        // Ne pas comparer avec l'horloge locale : si l'horloge de la TV
+        // est décalée, la comparaison rejette toutes les mises à jour.
+        // On applique dès que la version distante change.
+        var seen = localStorage.getItem("signage_remote_seen");
+        if (String(remote.updatedAt || 0) !== seen) {
+          localStorage.setItem("signage_remote_seen", String(remote.updatedAt || 0));
           localStorage.setItem(STATE_KEY, JSON.stringify(remote));
           notify(remote);
           return remote;
@@ -115,7 +119,7 @@
       fetch(c.supabaseUrl + "/rest/v1/signage_screens", {
         method: "POST",
         headers: headers({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
-        body: JSON.stringify({ id: Number(screenId), last_seen: new Date().toISOString(), current: currentTitle || "" })
+        body: JSON.stringify({ id: Number(screenId), current: currentTitle || "" })
       }).catch(function () {});
     }
   }
