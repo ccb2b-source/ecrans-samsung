@@ -67,3 +67,11 @@ pendant quelques heures : navigateur, veille, redémarrage après coupure.
 - Internet obligatoire sur les écrans.
 - Si le navigateur Samsung est instable, ajouter un lecteur Android par écran :
   mêmes URL, même backoffice, aucun changement côté serveur.
+
+## Notes exploitation (v20)
+- Production : GitHub Pages + Supabase (clé anon legacy publique dans js/config.js, jamais la clé secret).
+- Seul le compte admin ccb2beordering@gmail.com peut écrire l'état (policy RLS par e-mail).
+- Heartbeat écrans : trigger serveur last_seen, statut hors ligne après 35 s sans signal.
+- Synchro écrans : polling 2 s, rechargement complet après chaque modification du backoffice (sauf actualisation ciblée d'un écran).
+- Actualités régénérées par GitHub Actions toutes les 20 min ; Mobilité uniquement depuis avl.com/en/blog.
+- Sauvegarde design v17 : workspace/ecrans-backup-v17 (retour arrière possible).
