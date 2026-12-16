@@ -1,26 +1,30 @@
+@font-face{font-family:'Barlow';src:url(../assets/fonts/barlow-400.ttf);font-weight:400}
+@font-face{font-family:'Barlow';src:url(../assets/fonts/barlow-600.ttf);font-weight:600}
+@font-face{font-family:'Barlow';src:url(../assets/fonts/barlow-800.ttf);font-weight:800}
+@font-face{font-family:'Barlow Condensed';src:url(../assets/fonts/barlow-condensed-800.ttf);font-weight:800}
 /* Nouveau design écrans. Compatible Tizen : ni gap flex, ni clamp(), ni min(). */
 .display{--c:#5aa9ff;position:relative;background:#06152b;font-family:'Barlow',Arial,sans-serif;color:#fff}
 .display.ia{--c:#37e0d0}.display.auto{--c:#ffb547}.display.custom{--c:#ff6fae}
 .display>*{position:relative;z-index:1}
 .display>.bg{position:absolute;z-index:0;top:0;left:0;right:0;bottom:0;
   background:linear-gradient(90deg,rgba(6,21,43,.95),rgba(6,35,75,.82) 55%,rgba(6,35,75,.6)),url(../assets/bg-dome.jpg) center/cover;
-  animation:drift 40s ease-in-out infinite alternate}
-@keyframes drift{to{transform:scale(1.12) translate(-2%,-1%)}}
+  animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.05) translate(-1%,-.5%)}}
 .display>.wipe{position:absolute;z-index:5;top:0;bottom:0;left:-70vw;width:50vw;background:var(--c);opacity:0;transform:skewX(-12deg);pointer-events:none}
-.wipe.go{animation:wipe 1s cubic-bezier(.7,0,.3,1)}
+.wipe.go{animation:wipe .8s cubic-bezier(.7,0,.3,1)}
 @keyframes wipe{0%{opacity:.9;transform:translateX(0) skewX(-12deg)}100%{opacity:.9;transform:translateX(200vw) skewX(-12deg)}}
 .topbar{padding:3vh 3.5vw 1vh}
 .brand{font-size:2.2vw}#screenLabel{font-size:.8vw;opacity:.5}
-.weather{background:none;border:0;margin:0 3vw 0 auto;padding:0}
+.weather{background:rgba(0,70,140,.35);border:2px solid #fff;border-radius:6px;padding:1vh 1.4vw;margin:0 3vw 0 auto;padding:0}
 .weather .temp{font-size:3vw}.weather .city,#weatherText{font-size:1.1vw}
 .clock{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:6vw;font-variant-numeric:tabular-nums}
 .main{padding:0 3.5vw}
 .hero{background:none;border:0;border-radius:0;margin-right:3vw}
-.hero img{animation:drift 20s ease-out infinite alternate;border-radius:1vw}
+.hero img{border-radius:1vw}
 .hero .shade{display:none}
 .hero img[src]+.shade{display:block;background:linear-gradient(0deg,#06152b,rgba(6,21,43,.1));border-radius:1vw}
 .hero .content{top:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:2vh 1vw}
-.badge{border:0;border-radius:.3vw;background:var(--c);color:#06152b;font-size:1.3vw;letter-spacing:0;text-transform:none;padding:.6vh 1.2vw}
+.badge{border:2px solid #fff;border-radius:.3vw;background:var(--c);color:#06152b;font-size:1.3vw;letter-spacing:0;text-transform:none;padding:.6vh 1.2vw}
 .hero h1{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:6vw;line-height:1.04;margin:2.5vh 0;text-shadow:none}
 .hero h1.long{font-size:5vw}.hero h1.xl{font-size:4.1vw}
 .w{display:inline-block;opacity:0;animation:word .7s cubic-bezier(.2,.8,.2,1) forwards}
@@ -29,7 +33,7 @@
 .source{font-size:1.1vw;border-left:.3vw solid var(--c);padding-left:.8vw;margin-top:2vh}
 .side{width:25vw;justify-content:center}
 .side h2{text-transform:none;letter-spacing:0;font-size:1.6vw}
-.next{background:none;border:0;border-top:1px solid rgba(255,255,255,.25);border-radius:0;padding:1vh 0;margin:0;animation:up .8s cubic-bezier(.2,.8,.2,1) both}
+.next{background:rgba(0,70,140,.35);border:2px solid #fff;border-radius:6px;padding:1.2vh 1vw;margin-bottom:1.2vh;margin:0;animation:up .8s cubic-bezier(.2,.8,.2,1) both}
 .next:nth-child(2){animation-delay:.15s}.next:nth-child(3){animation-delay:.3s}
 @keyframes up{from{opacity:0;transform:translateY(5vh)}to{opacity:1;transform:none}}
 .next .cat{text-transform:none;font-size:1.1vw;color:#5aa9ff}
