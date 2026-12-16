@@ -183,8 +183,8 @@
         : wc >= 95 ? "storm" : "rain";
       el.weatherIcon.className = "wx wx-" + wx;
       el.weatherIcon.innerHTML = wxIcon(wx);
-      el.weatherText.textContent = (weatherCodes[d.current.weather_code] || "Météo")
-        + " · Min " + Math.round(d.daily.temperature_2m_min[0]) + "° / Max " + Math.round(d.daily.temperature_2m_max[0]) + "°";
+      el.weatherText.innerHTML = (weatherCodes[d.current.weather_code] || "Météo")
+        + "<br><span style=\"white-space:nowrap\">Min " + Math.round(d.daily.temperature_2m_min[0]) + "° / Max " + Math.round(d.daily.temperature_2m_max[0]) + "°</span>";
     }).catch(function () { el.weatherText.textContent = "Météo indisponible"; });
   }
 
