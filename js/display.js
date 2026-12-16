@@ -68,14 +68,14 @@
     el.title.textContent = item.title || "";
     el.summary.textContent = item.summary || "";
     el.source.textContent = item.source ? "Source : " + item.source : "";
-    if (item.image) { el.heroImg.src = item.image; el.heroImg.style.display = "block"; }
-    else { el.heroImg.removeAttribute("src"); el.heroImg.style.display = "none"; }
+    el.heroImg.removeAttribute("src"); el.heroImg.style.display = "none";
     el.heroContent.classList.remove("fade"); void el.heroContent.offsetWidth; el.heroContent.classList.add("fade");
 
     el.nextList.innerHTML = "";
     for (var i = 1; i <= 2 && list.length; i++) {
       var n = list[(index + i) % list.length];
       var div = document.createElement("div"); div.className = "next";
+      if (n.image) { var im = document.createElement("img"); im.className = "next-img"; im.src = n.image; im.alt = ""; div.appendChild(im); }
       var cat = document.createElement("div"); cat.className = "cat " + n.category; cat.textContent = categoryLabel(n.category);
       var t = document.createElement("div"); t.className = "title"; t.textContent = n.title;
       div.appendChild(cat); div.appendChild(t); el.nextList.appendChild(div);
