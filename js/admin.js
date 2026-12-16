@@ -93,7 +93,7 @@
       var info = screens[id] || {};
       var online = info.lastSeen && (Date.now() - info.lastSeen < 35000);
       var div = document.createElement("div"); div.className = "screenbox";
-      var h = document.createElement("strong"); h.textContent = "Écran " + id;
+      var h = document.createElement("strong"); h.textContent = ["Écran P0","Écran P1","Écran P2","Bureau IT"][Number(id)-1] || "Écran " + id;
       var status = document.createElement("div"); status.className = online ? "ok" : "off";
       status.textContent = online ? "● En ligne" : "● Hors ligne";
       var detail = document.createElement("div"); detail.className = "muted";
