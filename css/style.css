@@ -15,45 +15,45 @@ textarea{min-height:84px;resize:vertical}
    Pas de min(), clamp(), dvh ni gap flex : les anciens Chromium de
    Tizen les ignorent et tout le design s'effondre. vw/vh et marges. */
 .display{height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;
-  background:#070b16;cursor:none}
+  background:linear-gradient(90deg,#0098c3 0,#00a08a 52%,#00a651 100%);cursor:none}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:2vh 3vw 1.2vh}
 .brand{font-size:2.2vw;font-weight:800;white-space:nowrap}
-.brand span{color:#19c8a9}
-#screenLabel{font-size:1.1vw;color:#93a4c4}
+.brand span{color:#fff}
+#screenLabel{font-size:1.1vw;color:rgba(255,255,255,.85)}
 .clockbox{text-align:right}
 .clock{font-size:3.6vw;font-weight:800;line-height:1;white-space:nowrap}
-.date{color:#aebbd6;font-size:1.2vw;margin-top:.5vh;white-space:nowrap}
-.weather{display:flex;align-items:center;background:rgba(255,255,255,.07);
-  border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:1vh 1.6vw;margin:0 2vw}
+.date{color:rgba(255,255,255,.9);font-size:1.2vw;margin-top:.5vh;white-space:nowrap}
+.weather{display:flex;align-items:center;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.45);border-radius:14px;padding:1vh 1.6vw;margin:0 2vw}
 .weather .temp{font-size:2.8vw;font-weight:800;white-space:nowrap;margin-right:1.2vw}
-.weather .city{color:#aebbd6;font-size:1.1vw}
-#weatherText{font-size:1.15vw;color:#d7e1f5}
+.weather .city{color:rgba(255,255,255,.9);font-size:1.1vw}
+#weatherText{font-size:1.15vw;color:#fff}
 .main{flex:1;display:flex;padding:0 3vw;min-height:0}
 .hero{flex:1;position:relative;border-radius:20px;overflow:hidden;
-  background:linear-gradient(135deg,#12315f,#0b7c6c);min-width:0;margin-right:2vw}
+  background:linear-gradient(135deg,#007fa8,#009e6e);border:1px solid rgba(255,255,255,.4);min-width:0;margin-right:2vw}
 .hero img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .hero .shade{position:absolute;top:0;left:0;right:0;bottom:0;
-  background:linear-gradient(0deg,rgba(3,7,17,.96) 0,rgba(3,7,17,.72) 42%,rgba(3,7,17,.08) 78%)}
+  background:linear-gradient(0deg,rgba(0,63,78,.94) 0,rgba(0,90,92,.68) 42%,rgba(0,120,110,.06) 78%)}
 .hero .content{position:absolute;left:0;right:0;bottom:0;padding:3vh 2.6vw}
-.badge{display:inline-block;background:#19c8a9;color:#04231d;font-weight:800;border-radius:999px;
+.badge{display:inline-block;background:#fff;color:#007a6e;font-weight:800;border-radius:999px;
   padding:.6vh 1.1vw;font-size:1.1vw;text-transform:uppercase}
-.badge.ia{background:#b78cff}.badge.auto{background:#ffb020}.badge.custom{background:#ff7ab6}
+.badge.ia{background:#e6f7ff;color:#0077a8}.badge.auto{background:#fff3d6;color:#9a6200}.badge.custom{background:#ffe3f1;color:#a4135c}
 .hero h1{font-size:3.4vw;line-height:1.15;margin:1.6vh 0 1.2vh;color:#fff;
   text-shadow:0 2px 14px rgba(0,0,0,.65)}
-.hero p{font-size:1.45vw;color:#e3ebfb;line-height:1.45;margin:0}
-.source{margin-top:1.4vh;color:#aebbd6;font-size:1.1vw}
+.hero p{font-size:1.45vw;color:#fff;line-height:1.45;margin:0}
+.source{margin-top:1.4vh;color:rgba(255,255,255,.9);font-size:1.1vw}
 .side{width:25vw;display:flex;flex-direction:column;min-height:0}
-.side h2{margin:0 0 1.4vh;font-size:1.3vw;color:#aebbd6;text-transform:uppercase;letter-spacing:.12em}
+.side h2{margin:0 0 1.4vh;font-size:1.3vw;color:#fff;text-transform:uppercase;letter-spacing:.12em}
 #nextList{flex:1;display:flex;flex-direction:column;min-height:0}
-.next{flex:1;background:#101a30;border:1px solid #22345c;border-radius:16px;
+.next{flex:1;background:rgba(0,74,88,.38);border:1px solid rgba(255,255,255,.45);border-radius:16px;
   padding:2vh 1.4vw;margin-bottom:1.4vh;display:flex;flex-direction:column;justify-content:center}
 .next:last-child{margin-bottom:0}
-.next .cat{font-size:1vw;font-weight:800;text-transform:uppercase;color:#19c8a9}
-.next .cat.ia{color:#b78cff}.next .cat.auto{color:#ffb020}.next .cat.custom{color:#ff7ab6}
+.next .cat{font-size:1vw;font-weight:800;text-transform:uppercase;color:#bff3df}
+.next .cat.ia{color:#cdefff}.next .cat.auto{color:#ffe1a1}.next .cat.custom{color:#ffd0e6}
 .next .title{font-size:1.45vw;font-weight:700;line-height:1.35;margin-top:.8vh;color:#fff}
 .progress{height:.7vh;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:1.6vh 3vw 0}
-.progress div{height:100%;background:#19c8a9;width:0}
-.ticker{margin-top:1.6vh;background:#0d1730;border-top:1px solid #22345c;
+.progress div{height:100%;background:#fff;width:0}
+.ticker{margin-top:1.6vh;background:rgba(0,74,88,.45);border-top:1px solid rgba(255,255,255,.4);color:#fff;
   padding:1.6vh 0;overflow:hidden;white-space:nowrap}
 .ticker span{display:inline-block;padding-left:100%;font-size:1.5vw;animation:tick 38s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
