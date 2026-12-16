@@ -65,3 +65,6 @@
  .ticker span{font-size:15px}.source{font-size:13px}
 }
 .hero .content.fade{animation:none}
+.brand{display:flex;align-items:center}
+.brand-logo{height:4.6vh;width:auto;vertical-align:middle}
+#brandName{line-height:1}
