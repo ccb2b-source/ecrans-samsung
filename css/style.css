@@ -15,7 +15,7 @@ textarea{min-height:84px;resize:vertical}
    Pas de min(), clamp(), dvh ni gap flex : les anciens Chromium de
    Tizen les ignorent et tout le design s'effondre. vw/vh et marges. */
 .display{height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;
-  background:linear-gradient(100deg,#004f9e 0,#0077c8 45%,#00a0dc 75%,#00a651 130%);cursor:none}
+  background:linear-gradient(100deg,rgba(0,70,150,.82) 0,rgba(0,110,190,.72) 55%,rgba(0,150,180,.62) 100%),url(../assets/bg-dome.jpg) center/cover no-repeat;cursor:none}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:2vh 3vw 1.2vh}
 .brand{font-size:2.2vw;font-weight:800;white-space:nowrap}
 .brand span{color:#fff}
