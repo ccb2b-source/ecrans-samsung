@@ -83,7 +83,7 @@
   }
 
   function renderSettings() {
-    el.brand.textContent = state.settings.brand || "Info Écrans";
+    var bn = document.getElementById("brandName"); if (bn) bn.textContent = (state.settings.brand || "AVL InfoWall").replace(/^AVL\s*/i, "");
     el.ticker.textContent = state.settings.ticker || "";
     el.weatherCity.textContent = state.settings.city || "";
     currentIndex = -1;
