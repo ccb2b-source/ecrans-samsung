@@ -5,7 +5,7 @@ const path = require("path");
 function googleNews(query) {
   return "https://news.google.com/rss/search?q=" + encodeURIComponent(query + " when:14d") + "&hl=fr&gl=MA&ceid=MA:fr";
 }
-const AUTO_KEYWORDS = /automobile|voiture|véhicule|vehicule|auto\b|électrique|electrique|batterie|autonome|conduite|moteur|usine|constructeur|tesla|renault|peugeot|stellantis|hyundai|kia|toyota|volkswagen|bmw|mercedes|audi|ford|nissan|byd|dacia/i;
+const AUTO_KEYWORDS = /automobile|voiture|véhicule|vehicule|conduite autonome|véhicule autonome|voiture électrique|voiture electrique|constructeur|tesla|renault|peugeot|stellantis|hyundai|kia\b|toyota|volkswagen|bmw|mercedes|audi\b|ford\b|nissan|byd\b|dacia|android auto|apple carplay/i;
 const SOURCES = [
   // IT appliquée à l'automobile : logiciel embarqué, données, cybersécurité véhicule, usine connectée.
   { category: "it", source: "Google News", url: googleNews("(logiciel OR informatique OR cybersécurité OR données OR usine connectée) automobile") },
@@ -76,7 +76,7 @@ async function fetchSource(item) {
     link: tag(block, "link"),
     image: image(block),
     publishedAt: tag(block, "pubDate") || tag(block, "published") || tag(block, "updated")
-  })).filter((article) => article.title && (!item.filter || item.filter.test(article.title + " " + article.summary))).slice(0, 8);
+  })).filter((article) => article.title && (!item.filter || item.filter.test(article.title))).slice(0, 8);
 }
 
 (async () => {
