@@ -1,0 +1,139 @@
+(function () {
+  var params = new URLSearchParams(location.search);
+  var screenId = params.get("screen") || "1";
+  var preview = params.get("preview") === "1";
+  var pageLoadedAt = Date.now();
+  var state = SignageStore.load();
+  var articles = [];
+  var currentIndex = -1;
+  var currentTitle = "";
+
+  var el = {};
+  ["brand","screenLabel","temp","weatherCity","weatherText","clock","date","hero","heroImg","heroContent","badge","title","summary","source","nextList","progressBar","ticker","messageBanner","messageFull","messageFullText"]
+    .forEach(function (id) { el[id] = document.getElementById(id); });
+  el.screenLabel.textContent = preview ? "Aperçu backoffice" : "Écran " + screenId;
+
+  function categoryLabel(cat) {
+    return { it: "IT", ia: "Intelligence artificielle", auto: "Automobile", custom: "Annonce" }[cat] || cat;
+  }
+
+  function playlist() {
+    var cats = state.settings.categories || {};
+    var news = articles.filter(function (a) { return cats[a.category] !== false; });
+    var custom = (state.slides || []).filter(function (s) { return s.active; }).map(function (s) {
+      return { category: "custom", title: s.title, summary: s.text, source: state.settings.brand, image: s.image || "" };
+    });
+    if (!news.length) return custom;
+    var out = [];
+    news.forEach(function (a, i) {
+      out.push(a);
+      if (custom.length && (i + 1) % 4 === 0) out.push(custom[Math.floor(i / 4) % custom.length]);
+    });
+    return out;
+  }
+
+  function renderSlide() {
+    var list = playlist();
+    if (!list.length) return;
+    var seconds = Math.max(5, Number(state.settings.slideSeconds) || 15);
+    var slot = Math.floor(Date.now() / (seconds * 1000));
+    var index = ((slot % list.length) + list.length) % list.length;
+    var elapsed = (Date.now() % (seconds * 1000)) / (seconds * 1000);
+    el.progressBar.style.width = (elapsed * 100) + "%";
+    if (index === currentIndex) return;
+    currentIndex = index;
+    var item = list[index];
+    currentTitle = item.title || "";
+    el.badge.textContent = categoryLabel(item.category);
+    el.badge.className = "badge " + item.category;
+    el.title.textContent = item.title || "";
+    el.summary.textContent = item.summary || "";
+    el.source.textContent = item.source ? "Source : " + item.source : "";
+    if (item.image) { el.heroImg.src = item.image; el.heroImg.style.display = "block"; }
+    else { el.heroImg.removeAttribute("src"); el.heroImg.style.display = "none"; }
+    el.heroContent.classList.remove("fade"); void el.heroContent.offsetWidth; el.heroContent.classList.add("fade");
+
+    el.nextList.innerHTML = "";
+    for (var i = 1; i <= 3; i++) {
+      var n = list[(index + i) % list.length];
+      var div = document.createElement("div"); div.className = "next";
+      var cat = document.createElement("div"); cat.className = "cat " + n.category; cat.textContent = categoryLabel(n.category);
+      var t = document.createElement("div"); t.className = "title"; t.textContent = n.title;
+      div.appendChild(cat); div.appendChild(t); el.nextList.appendChild(div);
+    }
+    if (!preview) SignageStore.heartbeat(screenId, currentTitle);
+  }
+
+  function renderSettings() {
+    el.brand.textContent = state.settings.brand || "Info Écrans";
+    el.ticker.textContent = state.settings.ticker || "";
+    el.weatherCity.textContent = state.settings.city || "";
+    currentIndex = -1;
+  }
+
+  function renderMessage() {
+    var m = state.message;
+    var active = m && m.text && (!m.target || m.target === "all" || String(m.target) === String(screenId))
+      && Date.now() >= (m.startsAt || 0) && Date.now() <= (m.endsAt || Infinity);
+    el.messageBanner.classList.add("hidden");
+    el.messageFull.classList.add("hidden");
+    if (!active) return;
+    if (m.mode === "full") {
+      el.messageFullText.textContent = m.text;
+      el.messageFull.classList.remove("hidden");
+    } else {
+      el.messageBanner.textContent = m.text;
+      el.messageBanner.classList.remove("hidden");
+    }
+  }
+
+  function checkReload() {
+    var c = state.commands || {};
+    var at = Math.max(c.reloadAll || 0, (c.reload || {})[screenId] || 0);
+    if (at > pageLoadedAt + 1000) location.reload();
+  }
+
+  function applyState(next) {
+    state = next;
+    renderSettings(); renderMessage(); checkReload(); renderSlide();
+  }
+
+  function tickClock() {
+    var now = new Date();
+    el.clock.textContent = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    el.date.textContent = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    renderSlide(); renderMessage();
+  }
+
+  var weatherCodes = {0:"Ciel dégagé",1:"Peu nuageux",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard",51:"Bruine",53:"Bruine",55:"Bruine",61:"Pluie faible",63:"Pluie",65:"Pluie forte",80:"Averses",81:"Averses",82:"Averses fortes",95:"Orage"};
+  function loadWeather() {
+    var s = state.settings;
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(s.latitude)
+      + "&longitude=" + encodeURIComponent(s.longitude)
+      + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto";
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      el.temp.textContent = Math.round(d.current.temperature_2m) + "°C";
+      el.weatherText.textContent = (weatherCodes[d.current.weather_code] || "Météo")
+        + " · Min " + Math.round(d.daily.temperature_2m_min[0]) + "° / Max " + Math.round(d.daily.temperature_2m_max[0]) + "°";
+    }).catch(function () { el.weatherText.textContent = "Météo indisponible"; });
+  }
+
+  function loadNews() {
+    fetch("data/news.json?v=" + Math.floor(Date.now() / 600000))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { articles = d.articles || d || []; currentIndex = -1; renderSlide(); })
+      .catch(function () {
+        articles = [{ category: "it", title: "Actualités momentanément indisponibles", summary: "Vérifie la connexion ou relance la mise à jour des flux.", source: "Système", image: "" }];
+        renderSlide();
+      });
+  }
+
+  SignageStore.subscribe(applyState);
+  renderSettings(); renderMessage(); loadNews(); loadWeather(); tickClock();
+  setInterval(tickClock, 1000);
+  setInterval(loadWeather, 30 * 60 * 1000);
+  setInterval(loadNews, 10 * 60 * 1000);
+  setInterval(function () { SignageStore.pullRemote(); }, 5000);
+  if (!preview) setInterval(function () { SignageStore.heartbeat(screenId, currentTitle); }, 10000);
+  SignageStore.pullRemote();
+})();

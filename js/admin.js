@@ -1,0 +1,146 @@
+(function () {
+  var state = SignageStore.load();
+  function $(id) { return document.getElementById(id); }
+  function toast(text) {
+    var t = $("toast"); t.textContent = text; t.classList.add("show");
+    setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+  function save(msg) {
+    SignageStore.save(state);
+    if (msg) toast(msg);
+    render();
+  }
+
+  function render() {
+    var configured = SignageStore.supabaseConfigured();
+    var logged = !!sessionStorage.getItem("signage_access_token");
+    $("modeLabel").textContent = configured
+      ? (logged ? "Mode Supabase connecté — les changements partent vers les écrans." : "Supabase configuré — connecte-toi pour envoyer vers les écrans.")
+      : "Mode démo local — ouvre l’écran dans ce même navigateur pour tester. Branche Supabase pour les vrais Samsung.";
+    $("supabaseHelp").textContent = configured
+      ? "Utilise le compte admin créé dans Supabase Auth."
+      : "Non configuré : remplis js/config.js après avoir exécuté supabase/schema.sql. Voir README.md.";
+    $("login").disabled = !configured;
+
+    var s = state.settings;
+    $("brand").value = s.brand || ""; $("city").value = s.city || "";
+    $("latitude").value = s.latitude; $("longitude").value = s.longitude;
+    $("slideSeconds").value = s.slideSeconds; $("ticker").value = s.ticker || "";
+    $("catIt").checked = s.categories.it !== false;
+    $("catIa").checked = s.categories.ia !== false;
+    $("catAuto").checked = s.categories.auto !== false;
+
+    var m = state.message;
+    $("activeMsg").textContent = m && Date.now() <= (m.endsAt || 0)
+      ? "Message actif jusqu’à " + new Date(m.endsAt).toLocaleTimeString("fr-FR") + " : « " + m.text + " »"
+      : "Aucun message actif.";
+
+    var box = $("slides"); box.innerHTML = "";
+    (state.slides || []).forEach(function (slide) {
+      var div = document.createElement("div"); div.className = "slideitem";
+      var left = document.createElement("div");
+      var title = document.createElement("strong"); title.textContent = slide.title;
+      var text = document.createElement("div"); text.className = "muted"; text.textContent = slide.text;
+      left.appendChild(title); left.appendChild(text);
+      var actions = document.createElement("div"); actions.className = "row";
+      var toggle = document.createElement("button"); toggle.className = "btn secondary";
+      toggle.textContent = slide.active ? "Masquer" : "Afficher";
+      toggle.onclick = function () { slide.active = !slide.active; save("Annonce mise à jour"); };
+      var del = document.createElement("button"); del.className = "btn danger"; del.textContent = "Supprimer";
+      del.onclick = function () {
+        state.slides = state.slides.filter(function (x) { return x.id !== slide.id; });
+        save("Annonce supprimée");
+      };
+      actions.appendChild(toggle); actions.appendChild(del);
+      div.appendChild(left); div.appendChild(actions); box.appendChild(div);
+    });
+    renderScreens(SignageStore.loadScreens());
+  }
+
+  function renderScreens(screens) {
+    var box = $("screens"); box.innerHTML = "";
+    [1,2,3,4].forEach(function (id) {
+      var info = screens[id] || {};
+      var online = info.lastSeen && (Date.now() - info.lastSeen < 35000);
+      var div = document.createElement("div"); div.className = "screenbox";
+      var h = document.createElement("strong"); h.textContent = "Écran " + id;
+      var status = document.createElement("div"); status.className = online ? "ok" : "off";
+      status.textContent = online ? "● En ligne" : "● Hors ligne";
+      var detail = document.createElement("div"); detail.className = "muted";
+      detail.textContent = info.lastSeen
+        ? "Vu à " + new Date(info.lastSeen).toLocaleTimeString("fr-FR") + (info.current ? " — " + info.current : "")
+        : "Jamais connecté";
+      var link = document.createElement("a");
+      link.href = "display.html?screen=" + id; link.target = "_blank"; link.textContent = "Ouvrir";
+      var btn = document.createElement("button"); btn.className = "btn secondary"; btn.textContent = "Actualiser";
+      btn.style.marginLeft = "10px";
+      btn.onclick = function () {
+        state.commands.reload = state.commands.reload || {};
+        state.commands.reload[id] = Date.now();
+        save("Actualisation envoyée à l’écran " + id);
+      };
+      div.appendChild(h); div.appendChild(status); div.appendChild(detail);
+      div.appendChild(document.createElement("br")); div.appendChild(link); div.appendChild(btn);
+      box.appendChild(div);
+    });
+  }
+
+  $("sendMsg").onclick = function () {
+    var text = $("msgText").value.trim();
+    if (!text) { toast("Écris d’abord le message"); return; }
+    var duration = Number($("msgDuration").value) * 1000;
+    state.message = {
+      id: String(Date.now()), text: text, mode: $("msgMode").value,
+      target: $("msgTarget").value, startsAt: Date.now(), endsAt: Date.now() + duration
+    };
+    save("Message envoyé");
+  };
+  $("clearMsg").onclick = function () { state.message = null; save("Message retiré"); };
+  $("reloadAll").onclick = function () {
+    state.commands.reloadAll = Date.now();
+    save("Actualisation envoyée aux 4 écrans");
+  };
+  $("saveSettings").onclick = function () {
+    state.settings.brand = $("brand").value.trim() || "Info Écrans";
+    state.settings.city = $("city").value.trim();
+    state.settings.latitude = Number($("latitude").value);
+    state.settings.longitude = Number($("longitude").value);
+    state.settings.slideSeconds = Math.max(5, Number($("slideSeconds").value) || 15);
+    state.settings.ticker = $("ticker").value;
+    state.settings.categories = { it: $("catIt").checked, ia: $("catIa").checked, auto: $("catAuto").checked };
+    save("Réglages enregistrés");
+  };
+  $("addSlide").onclick = function () {
+    var title = $("slideTitle").value.trim(), text = $("slideText").value.trim();
+    if (!title) { toast("Donne un titre à l’annonce"); return; }
+    state.slides.push({ id: String(Date.now()), title: title, text: text, image: $("slideImage").value.trim(), active: true });
+    $("slideTitle").value = ""; $("slideText").value = ""; $("slideImage").value = "";
+    save("Annonce ajoutée");
+  };
+  $("login").onclick = function () {
+    var c = window.SIGNAGE_CONFIG;
+    fetch(c.supabaseUrl + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "apikey": c.supabaseAnonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, password: $("password").value })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.d.access_token) { toast("Connexion refusée"); return; }
+        sessionStorage.setItem("signage_access_token", res.d.access_token);
+        SignageStore.save(state);
+        toast("Connecté à Supabase"); render();
+      }).catch(function () { toast("Erreur de connexion"); });
+  };
+  $("logout").onclick = function () {
+    sessionStorage.removeItem("signage_access_token"); toast("Déconnecté"); render();
+  };
+
+  SignageStore.subscribe(function (next) { state = next; render(); });
+  window.addEventListener("storage", function () { renderScreens(SignageStore.loadScreens()); });
+  setInterval(function () {
+    SignageStore.pullScreensRemote().then(function (screens) {
+      if (screens) renderScreens(screens); else renderScreens(SignageStore.loadScreens());
+    });
+  }, 10000);
+  render();
+})();
