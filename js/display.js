@@ -15,7 +15,7 @@
     var diag = window.__signageDiag || {};
     var when = diag.at ? new Date(diag.at).toLocaleTimeString("fr-FR") : "--:--:--";
     el.screenLabel.textContent = (preview ? "Aperçu backoffice" : ["Écran P0","Écran P1","Écran P2","Bureau IT"][Number(screenId)-1] || "Écran " + screenId)
-      + " • v21 • synchro " + (diag.sync || "?") + " " + when
+      + " • v22 • synchro " + (diag.sync || "?") + " " + when
       + (diag.error ? " (" + diag.error + ")" : "");
   }
   renderDiag();
@@ -73,7 +73,7 @@
     el.heroContent.classList.remove("fade"); void el.heroContent.offsetWidth; el.heroContent.classList.add("fade");
 
     el.nextList.innerHTML = "";
-    for (var i = 1; i <= 3 && list.length; i++) {
+    for (var i = 1; i <= 2 && list.length; i++) {
       var n = list[(index + i) % list.length];
       var div = document.createElement("div"); div.className = "next";
       var cat = document.createElement("div"); cat.className = "cat " + n.category; cat.textContent = categoryLabel(n.category);
