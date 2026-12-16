@@ -22,6 +22,59 @@
     render();
   }
 
+
+  // --- Verrouillage dashboard : connexion Supabase obligatoire ---
+  function lockState() {
+    try { return JSON.parse(localStorage.getItem("signage_login_lock") || "{}"); } catch (e) { return {}; }
+  }
+  function saveLock(st) { localStorage.setItem("signage_login_lock", JSON.stringify(st)); }
+  function lockRemaining() {
+    var st = lockState();
+    return Math.max(0, (st.lockUntil || 0) - Date.now());
+  }
+  function renderLock() {
+    var ms = lockRemaining(), el = $("lockMsg");
+    if (!el) return;
+    if (ms > 0) {
+      var min = Math.ceil(ms / 60000);
+      el.textContent = "Accès bloqué après trop de tentatives. Réessaie dans " + min + " min.";
+      $("login").disabled = true;
+    } else {
+      el.textContent = "";
+      $("login").disabled = !SignageStore.supabaseConfigured();
+    }
+  }
+  function registerFail() {
+    var st = lockState();
+    st.fails = (st.fails || 0) + 1;
+    if (st.fails >= 5) {
+      st.level = (st.level || 0) + 1;
+      st.lockUntil = Date.now() + st.level * 5 * 60 * 1000;
+      st.fails = 0;
+    }
+    saveLock(st); renderLock();
+  }
+  function unlock() {
+    document.body.classList.remove("locked");
+    localStorage.removeItem("signage_login_lock");
+  }
+  function lock() { document.body.classList.add("locked"); renderLock(); }
+  function verifySession() {
+    var token = sessionStorage.getItem("signage_access_token");
+    var c = window.SIGNAGE_CONFIG;
+    if (!token || !c || !c.supabaseUrl) { lock(); return; }
+    fetch(c.supabaseUrl + "/auth/v1/user", {
+      headers: { "apikey": c.supabaseAnonKey, "Authorization": "Bearer " + token }
+    }).then(function (r) {
+      if (r.ok) { unlock(); render(); }
+      else {
+        sessionStorage.removeItem("signage_access_token");
+        sessionStorage.removeItem("signage_refresh_token");
+        lock(); renderSupabaseStatus();
+      }
+    }).catch(function () { lock(); });
+  }
+
   function supabaseSession() {
     var token = sessionStorage.getItem("signage_access_token");
     if (!token) return null;
@@ -162,6 +215,7 @@
     save("Annonce ajoutée");
   };
   $("login").onclick = function () {
+    if (lockRemaining() > 0) { renderLock(); return; }
     var c = window.SIGNAGE_CONFIG;
     fetch(c.supabaseUrl + "/auth/v1/token?grant_type=password", {
       method: "POST",
@@ -169,16 +223,16 @@
       body: JSON.stringify({ email: $("email").value, password: $("password").value })
     }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (!res.ok || !res.d.access_token) { toast("Connexion refusée"); return; }
+        if (!res.ok || !res.d.access_token) { registerFail(); toast("Connexion refusée"); return; }
         sessionStorage.setItem("signage_access_token", res.d.access_token);
         if (res.d.refresh_token) sessionStorage.setItem("signage_refresh_token", res.d.refresh_token);
         sessionStorage.setItem("signage_admin_email", $("email").value.trim());
         // Récupérer l'état distant, ne jamais l'écraser avec un état local obsolète.
-        SignageStore.pullRemote().then(function () { toast("Connecté à Supabase"); render(); });
+        unlock(); SignageStore.pullRemote().then(function () { toast("Connecté à Supabase"); render(); });
       }).catch(function () { toast("Erreur de connexion"); });
   };
   $("logout").onclick = function () {
-    sessionStorage.removeItem("signage_access_token"); sessionStorage.removeItem("signage_refresh_token"); sessionStorage.removeItem("signage_admin_email"); toast("Déconnecté"); render();
+    sessionStorage.removeItem("signage_access_token"); sessionStorage.removeItem("signage_refresh_token"); sessionStorage.removeItem("signage_admin_email"); toast("Déconnecté"); lock(); renderSupabaseStatus();
   };
 
   function refreshSession() {
@@ -206,6 +260,7 @@
       if (screens) renderScreens(screens); else renderScreens(SignageStore.loadScreens());
     });
   }, 10000);
-  render();
+  render(); renderLock(); setInterval(renderLock, 15000);
+  verifySession();
   SignageStore.pullRemote();
 })();
