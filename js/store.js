@@ -24,17 +24,21 @@
     };
   }
 
+  function normalize(parsed) {
+    var base = defaultState();
+    if (!parsed || typeof parsed !== "object") return base;
+    parsed.settings = Object.assign(base.settings, parsed.settings || {});
+    parsed.settings.categories = Object.assign(base.settings.categories, parsed.settings.categories || {});
+    if (!Array.isArray(parsed.slides)) parsed.slides = base.slides;
+    parsed.commands = parsed.commands || { reloadAll: 0, reload: {} };
+    if (!parsed.commands.reload) parsed.commands.reload = {};
+    return parsed;
+  }
   function load() {
     try {
       var raw = localStorage.getItem(STATE_KEY);
       if (!raw) return defaultState();
-      var parsed = JSON.parse(raw);
-      var base = defaultState();
-      parsed.settings = Object.assign(base.settings, parsed.settings || {});
-      parsed.settings.categories = Object.assign(base.settings.categories, (parsed.settings || {}).categories || {});
-      parsed.slides = parsed.slides || [];
-      parsed.commands = parsed.commands || { reloadAll: 0, reload: {} };
-      return parsed;
+      return normalize(JSON.parse(raw));
     } catch (e) { return defaultState(); }
   }
 
@@ -45,8 +49,8 @@
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
     if (channel) channel.postMessage({ type: "state", state: state });
     notify(state);
-    if (!remote) pushRemote(state);
-    return state;
+    if (!remote) return pushRemote(state).then(function (ok) { return { state: state, remoteOk: ok }; });
+    return Promise.resolve({ state: state, remoteOk: true });
   }
 
   function subscribe(fn) {
@@ -55,7 +59,7 @@
       if (e.key === STATE_KEY) fn(load());
     });
     if (channel) channel.onmessage = function (e) {
-      if (e.data && e.data.type === "state") fn(e.data.state);
+      if (e.data && e.data.type === "state") fn(normalize(e.data.state));
     };
   }
 
@@ -120,9 +124,9 @@
         window.__signageDiag.error = "";
         var rows = res.data;
         if (!rows || !rows[0] || !rows[0].data) return null;
-        var remote = rows[0].data;
+        var remote = normalize(rows[0].data);
         var seen = localStorage.getItem("signage_remote_seen");
-        if (String(remote.updatedAt || 0) !== seen) {
+        if (String(remote.updatedAt || 0) !== seen || !localStorage.getItem(STATE_KEY)) {
           localStorage.setItem("signage_remote_seen", String(remote.updatedAt || 0));
           localStorage.setItem(STATE_KEY, JSON.stringify(remote));
           notify(remote);
@@ -176,6 +180,6 @@
   window.SignageStore = {
     load: load, save: save, subscribe: subscribe, heartbeat: heartbeat,
     loadScreens: loadScreens, pullRemote: pullRemote, pullScreensRemote: pullScreensRemote,
-    supabaseConfigured: supabaseConfigured, defaultState: defaultState
+    supabaseConfigured: supabaseConfigured, defaultState: defaultState, normalize: normalize
   };
 })();

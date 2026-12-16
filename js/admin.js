@@ -5,14 +5,20 @@
     var t = $("toast"); t.textContent = text; t.classList.add("show");
     setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
-  function save(msg) {
+  function save(msg, reloadAll) {
     // Après chaque modification du dashboard, les écrans rechargent
-    // toute la page en anti-cache : ils affichent toujours la
-    // dernière version, sans attendre la synchro.
+    // toute la page en anti-cache (demande d'Ayoub), sauf commande
+    // ciblée sur un seul écran.
     state.commands = state.commands || {};
-    state.commands.reloadAll = Date.now();
-    SignageStore.save(state);
-    if (msg) toast(msg);
+    if (reloadAll !== false) state.commands.reloadAll = Date.now();
+    var logged = !!sessionStorage.getItem("signage_access_token");
+    SignageStore.save(state).then(function (res) {
+      if (!msg) return;
+      if (!SignageStore.supabaseConfigured()) toast(msg + " (local)");
+      else if (!logged) toast("Non connecté : changement local uniquement, écrans non mis à jour");
+      else if (res && res.remoteOk) toast(msg);
+      else toast("Échec d'envoi Supabase : changement local uniquement");
+    });
     render();
   }
 
@@ -107,7 +113,7 @@
       btn.onclick = function () {
         state.commands.reload = state.commands.reload || {};
         state.commands.reload[id] = Date.now();
-        save("Actualisation envoyée à l’écran " + id);
+        save("Actualisation envoyée à l’écran " + id, false);
       };
       div.appendChild(h); div.appendChild(status); div.appendChild(detail);
       div.appendChild(document.createElement("br")); div.appendChild(link); div.appendChild(btn);
@@ -128,11 +134,11 @@
   $("clearMsg").onclick = function () { state.message = null; save("Message retiré"); };
   $("reloadAll").onclick = function () {
     state.commands.reloadAll = Date.now();
-    save("Actualisation envoyée aux 4 écrans");
+    save("Actualisation envoyée aux 4 écrans", false);
   };
   $("clearCache").onclick = function () {
     state.commands.clearCache = Date.now();
-    save("Cache vidé : les écrans rechargent la dernière version");
+    save("Cache vidé : les écrans rechargent la dernière version", false);
   };
   $("saveSettings").onclick = function () {
     state.settings.brand = $("brand").value.trim() || "Info Écrans";
@@ -164,15 +170,33 @@
       .then(function (res) {
         if (!res.ok || !res.d.access_token) { toast("Connexion refusée"); return; }
         sessionStorage.setItem("signage_access_token", res.d.access_token);
+        if (res.d.refresh_token) sessionStorage.setItem("signage_refresh_token", res.d.refresh_token);
         sessionStorage.setItem("signage_admin_email", $("email").value.trim());
-        SignageStore.save(state);
-        toast("Connecté à Supabase"); render();
+        // Récupérer l'état distant, ne jamais l'écraser avec un état local obsolète.
+        SignageStore.pullRemote().then(function () { toast("Connecté à Supabase"); render(); });
       }).catch(function () { toast("Erreur de connexion"); });
   };
   $("logout").onclick = function () {
-    sessionStorage.removeItem("signage_access_token"); sessionStorage.removeItem("signage_admin_email"); toast("Déconnecté"); render();
+    sessionStorage.removeItem("signage_access_token"); sessionStorage.removeItem("signage_refresh_token"); sessionStorage.removeItem("signage_admin_email"); toast("Déconnecté"); render();
   };
 
+  function refreshSession() {
+    var rt = sessionStorage.getItem("signage_refresh_token");
+    var c = window.SIGNAGE_CONFIG;
+    if (!rt || !c || !c.supabaseUrl) return;
+    fetch(c.supabaseUrl + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "apikey": c.supabaseAnonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: rt })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.access_token) {
+        sessionStorage.setItem("signage_access_token", d.access_token);
+        if (d.refresh_token) sessionStorage.setItem("signage_refresh_token", d.refresh_token);
+      }
+      renderSupabaseStatus();
+    }).catch(function () {});
+  }
+  setInterval(refreshSession, 30 * 60 * 1000);
   setInterval(renderSupabaseStatus, 15000);
   SignageStore.subscribe(function (next) { state = next; render(); });
   window.addEventListener("storage", function () { renderScreens(SignageStore.loadScreens()); });
@@ -182,4 +206,5 @@
     });
   }, 10000);
   render();
+  SignageStore.pullRemote();
 })();

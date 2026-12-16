@@ -15,7 +15,7 @@
     var diag = window.__signageDiag || {};
     var when = diag.at ? new Date(diag.at).toLocaleTimeString("fr-FR") : "--:--:--";
     el.screenLabel.textContent = (preview ? "Aperçu backoffice" : ["Écran P0","Écran P1","Écran P2","Bureau IT"][Number(screenId)-1] || "Écran " + screenId)
-      + " • v19 • synchro " + (diag.sync || "?") + " " + when
+      + " • v20 • synchro " + (diag.sync || "?") + " " + when
       + (diag.error ? " (" + diag.error + ")" : "");
   }
   renderDiag();
@@ -37,6 +37,7 @@
       out.push(a);
       if (custom.length && (i + 1) % 4 === 0) out.push(custom[Math.floor(i / 4) % custom.length]);
     });
+    if (custom.length && news.length < 4) out.push(custom[0]);
     return out;
   }
 
@@ -109,7 +110,7 @@
   }
 
   function freshUrl() {
-    return location.pathname + "?screen=" + screenId + "&v=" + Date.now();
+    return location.pathname + "?screen=" + screenId + (preview ? "&preview=1" : "") + "&v=" + Date.now();
   }
   function checkReload() {
     var c = state.commands || {};
@@ -120,6 +121,7 @@
       try {
         localStorage.removeItem("signage_state_v1");
         localStorage.removeItem("signage_screens_v1");
+        localStorage.removeItem("signage_remote_seen");
       } catch (e) {}
       location.replace(freshUrl());
       return;
@@ -187,7 +189,7 @@
       .then(function (r) { return r.json(); })
       .then(function (d) { articles = d.articles || d || []; currentIndex = -1; renderSlide(); })
       .catch(function () {
-        articles = [{ category: "it", title: "Actualités momentanément indisponibles", summary: "Vérifie la connexion ou relance la mise à jour des flux.", source: "Système", image: "" }];
+        if (!articles.length) articles = [{ category: "it", title: "Actualités momentanément indisponibles", summary: "Vérifie la connexion ou relance la mise à jour des flux.", source: "Système", image: "" }];
         renderSlide();
       });
   }
