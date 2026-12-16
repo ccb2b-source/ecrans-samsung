@@ -1,13 +1,23 @@
 const fs = require("fs");
 const path = require("path");
 
+// Mêmes topics (IT, IA, Automobile), mais tous liés au secteur automobile.
+function googleNews(query) {
+  return "https://news.google.com/rss/search?q=" + encodeURIComponent(query + " when:14d") + "&hl=fr&gl=MA&ceid=MA:fr";
+}
+const AUTO_KEYWORDS = /automobile|voiture|véhicule|vehicule|auto\b|électrique|electrique|batterie|autonome|conduite|moteur|usine|constructeur|tesla|renault|peugeot|stellantis|hyundai|kia|toyota|volkswagen|bmw|mercedes|audi|ford|nissan|byd|dacia/i;
 const SOURCES = [
-  { category: "it", source: "Numerama", url: "https://www.numerama.com/feed/" },
-  { category: "it", source: "Frandroid", url: "https://www.frandroid.com/feed" },
-  { category: "ia", source: "ActuIA", url: "https://www.actuia.com/feed/" },
-  { category: "ia", source: "Journal du Geek", url: "https://www.journaldugeek.com/feed/" },
+  // IT appliquée à l'automobile : logiciel embarqué, données, cybersécurité véhicule, usine connectée.
+  { category: "it", source: "Google News", url: googleNews("(logiciel OR informatique OR cybersécurité OR données OR usine connectée) automobile") },
+  { category: "it", source: "Frandroid", url: "https://www.frandroid.com/feed", filter: AUTO_KEYWORDS },
+  { category: "it", source: "Numerama", url: "https://www.numerama.com/feed/", filter: AUTO_KEYWORDS },
+  // IA appliquée à l'automobile : conduite autonome, ADAS, IA embarquée, production.
+  { category: "ia", source: "Google News", url: googleNews("intelligence artificielle automobile OR conduite autonome OR véhicule autonome") },
+  { category: "ia", source: "ActuIA", url: "https://www.actuia.com/feed/", filter: AUTO_KEYWORDS },
+  // Secteur automobile : industrie, constructeurs, électrique, Maroc.
   { category: "auto", source: "Auto Plus", url: "https://www.autoplus.fr/feed" },
-  { category: "auto", source: "Caradisiac", url: "https://www.caradisiac.com/rss.xml" }
+  { category: "auto", source: "Caradisiac", url: "https://www.caradisiac.com/rss.xml" },
+  { category: "auto", source: "Google News", url: googleNews("industrie automobile Maroc OR constructeur automobile OR voiture électrique") }
 ];
 
 const NAMED_ENTITIES = {
@@ -58,15 +68,15 @@ async function fetchSource(item) {
   if (!response.ok) throw new Error(item.source + " HTTP " + response.status);
   const xml = await response.text();
   const blocks = xml.match(/<item[\s\S]*?<\/item>/gi) || xml.match(/<entry[\s\S]*?<\/entry>/gi) || [];
-  return blocks.slice(0, 8).map((block) => ({
+  return blocks.slice(0, 20).map((block) => ({
     category: item.category,
     source: item.source,
-    title: tag(block, "title"),
+    title: tag(block, "title").replace(/\s+-\s+[^-]{2,40}$/, ""),
     summary: (tag(block, "description") || tag(block, "summary")).slice(0, 240),
     link: tag(block, "link"),
     image: image(block),
     publishedAt: tag(block, "pubDate") || tag(block, "published") || tag(block, "updated")
-  })).filter((article) => article.title);
+  })).filter((article) => article.title && (!item.filter || item.filter.test(article.title + " " + article.summary))).slice(0, 8);
 }
 
 (async () => {
