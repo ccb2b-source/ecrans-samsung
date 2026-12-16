@@ -85,3 +85,8 @@
 
 .next-img{width:100%;height:11vh;object-fit:cover;border-radius:6px;margin-bottom:1vh}
 .hero img{display:none!important}
+.weather{flex:none;width:auto;gap:1vw;padding:1vh 1.6vw}
+.weather .wx{margin-right:0}
+.weather .temp{margin-right:0;line-height:1;text-align:center}
+.weather .city{text-align:center;margin-top:.3vh}
+#weatherText{line-height:1.35;text-align:left}
