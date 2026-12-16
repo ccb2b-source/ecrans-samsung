@@ -135,3 +135,23 @@ textarea{min-height:84px;resize:vertical}
 
 :focus-visible{outline:3px solid #ffd400;outline-offset:2px}
 .admin .card{background:rgba(6,32,66,.92)}
+
+/* Backoffice blanc, bleu en seconde couleur */
+.admin-body{background:#f4f7fb;color:#0b2a4a}
+.admin-body .admin-head h1{color:#00468c}
+.admin-sub{color:#5a7a99;opacity:1}
+.admin-body .card{background:#fff;border:1px solid #d7e3f0;border-radius:10px;color:#0b2a4a;box-shadow:0 2px 10px rgba(0,70,140,.08)}
+.admin-body .card h2{color:#00468c}
+.admin-body input,.admin-body select,.admin-body textarea{background:#fff;border:1px solid #b9cde2;color:#0b2a4a;border-radius:6px}
+.admin-body input:focus,.admin-body select:focus,.admin-body textarea:focus{border-color:#00468c;outline:2px solid rgba(0,70,140,.25)}
+.admin-body label,.admin-body .check{color:#0b2a4a}
+.admin-body .btn{background:#00468c;color:#fff;border-radius:6px}
+.admin-body .btn.secondary{background:#fff;color:#00468c;border:1px solid #00468c}
+.admin-body .btn.danger{background:#d92d20;color:#fff}
+.admin-body .muted{color:#5a7a99}
+.admin-body .screenbox,.admin-body .slideitem{background:#eef4fb;border:1px solid #d7e3f0;border-radius:8px;color:#0b2a4a}
+.admin-body .preview{border:1px solid #d7e3f0;border-radius:8px}
+.admin-body a{color:#00468c;font-weight:600}
+.admin-body .status-pill.ok{background:#e6f4ea;color:#137333;border:1px solid #a3d9b1}
+.admin-body .status-pill.off{background:#fdecea;color:#b3261e;border:1px solid #f2b8b5}
+.admin-body .ok{color:#137333}.admin-body .off{color:#b3261e}
