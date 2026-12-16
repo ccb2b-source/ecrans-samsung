@@ -72,3 +72,13 @@
 .topbar>*{flex:1}
 .weather{margin:0 auto;justify-content:center}
 .clockbox{text-align:right}
+
+/* Alignements centre horizontal et vertical */
+.topbar{align-items:center}
+.weather{align-items:center;justify-content:center;text-align:center}
+.weather .city{text-align:center}
+.main{align-items:stretch}
+.hero .content{justify-content:center}
+.side{display:flex;flex-direction:column;justify-content:center}
+.next{display:flex;flex-direction:column;justify-content:center;flex:1}
+.badge{align-self:flex-start}

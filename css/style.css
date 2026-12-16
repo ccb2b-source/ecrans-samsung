@@ -155,3 +155,9 @@ textarea{min-height:84px;resize:vertical}
 .admin-body .status-pill.ok{background:#e6f4ea;color:#137333;border:1px solid #a3d9b1}
 .admin-body .status-pill.off{background:#fdecea;color:#b3261e;border:1px solid #f2b8b5}
 .admin-body .ok{color:#137333}.admin-body .off{color:#b3261e}
+
+body.locked #adminApp{display:none}
+.login-gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+body.locked .login-gate{display:flex}
+.login-card{width:100%;max-width:420px}
+.login-card label{display:block;margin:14px 0 6px;font-weight:600}
