@@ -11,9 +11,34 @@
     render();
   }
 
+  function supabaseSession() {
+    var token = sessionStorage.getItem("signage_access_token");
+    if (!token) return null;
+    try {
+      var payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (payload.exp && payload.exp * 1000 <= Date.now()) {
+        sessionStorage.removeItem("signage_access_token");
+        sessionStorage.removeItem("signage_admin_email");
+        return null;
+      }
+      return { email: payload.email || sessionStorage.getItem("signage_admin_email") || "" };
+    } catch (e) { return { email: sessionStorage.getItem("signage_admin_email") || "" }; }
+  }
+  function renderSupabaseStatus() {
+    var configured = SignageStore.supabaseConfigured();
+    var session = configured ? supabaseSession() : null;
+    var text, cls;
+    if (!configured) { text = "● Supabase : non configuré"; cls = "status-pill off"; }
+    else if (session) { text = "● Supabase : connecté" + (session.email ? " (" + session.email + ")" : ""); cls = "status-pill ok"; }
+    else { text = "● Supabase : non connecté — les changements restent sur cet appareil"; cls = "status-pill off"; }
+    ["supabaseStatus", "supabaseStatusCard"].forEach(function (id) {
+      var el = $(id); if (el) { el.textContent = text; el.className = cls; }
+    });
+    return !!session;
+  }
   function render() {
     var configured = SignageStore.supabaseConfigured();
-    var logged = !!sessionStorage.getItem("signage_access_token");
+    var logged = renderSupabaseStatus();
     $("modeLabel").textContent = configured
       ? (logged ? "Mode Supabase connecté — les changements partent vers les écrans." : "Supabase configuré — connecte-toi pour envoyer vers les écrans.")
       : "Mode démo local — les changements n’apparaissent que sur les écrans ouverts dans CE navigateur. Pour piloter les Samsung depuis ton téléphone, il faut brancher Supabase.";
@@ -130,14 +155,16 @@
       .then(function (res) {
         if (!res.ok || !res.d.access_token) { toast("Connexion refusée"); return; }
         sessionStorage.setItem("signage_access_token", res.d.access_token);
+        sessionStorage.setItem("signage_admin_email", $("email").value.trim());
         SignageStore.save(state);
         toast("Connecté à Supabase"); render();
       }).catch(function () { toast("Erreur de connexion"); });
   };
   $("logout").onclick = function () {
-    sessionStorage.removeItem("signage_access_token"); toast("Déconnecté"); render();
+    sessionStorage.removeItem("signage_access_token"); sessionStorage.removeItem("signage_admin_email"); toast("Déconnecté"); render();
   };
 
+  setInterval(renderSupabaseStatus, 15000);
   SignageStore.subscribe(function (next) { state = next; render(); });
   window.addEventListener("storage", function () { renderScreens(SignageStore.loadScreens()); });
   setInterval(function () {
