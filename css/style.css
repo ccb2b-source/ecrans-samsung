@@ -132,3 +132,6 @@ textarea{min-height:84px;resize:vertical}
 .admin-body .screenbox,.admin-body .slideitem{background:rgba(0,60,120,.45);border:1px solid rgba(255,255,255,.65);border-radius:6px}
 .admin-body .preview{border:2px solid #fff;border-radius:6px}
 .admin-body a{color:#ffe45c}
+
+:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+.admin .card{background:rgba(6,32,66,.92)}
