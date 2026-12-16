@@ -15,7 +15,7 @@
     var diag = window.__signageDiag || {};
     var when = diag.at ? new Date(diag.at).toLocaleTimeString("fr-FR") : "--:--:--";
     el.screenLabel.textContent = (preview ? "Aperçu backoffice" : ["Écran P0","Écran P1","Écran P2","Bureau IT"][Number(screenId)-1] || "Écran " + screenId)
-      + " • v20 • synchro " + (diag.sync || "?") + " " + when
+      + " • v21 • synchro " + (diag.sync || "?") + " " + when
       + (diag.error ? " (" + diag.error + ")" : "");
   }
   renderDiag();
@@ -85,11 +85,15 @@
 
   function renderSettings() {
     var bn = document.getElementById("brandName"); if (bn) bn.textContent = (state.settings.brand || "AVL InfoWall").replace(/^AVL\s*/i, "");
-    el.ticker.textContent = state.settings.ticker || "";
+    el.ticker.textContent = state.settings.ticker || ""; setTickerSpeed();
     el.weatherCity.textContent = state.settings.city || "";
     currentIndex = -1;
   }
 
+  function setTickerSpeed() {
+    var len = (el.ticker.textContent || "").length;
+    el.ticker.style.animationDuration = Math.max(18, Math.min(70, 14 + len * .45)) + "s";
+  }
   function renderMessage() {
     var m = state.message;
     var active = m && m.text && (!m.target || m.target === "all" || String(m.target) === String(screenId))
@@ -99,13 +103,13 @@
     // Plus de bandeau orange : le message défile dans la barre du bas,
     // avant le texte habituel du bandeau défilant.
     var baseTicker = state.settings.ticker || "";
-    if (!active) { el.ticker.textContent = baseTicker; return; }
+    if (!active) { el.ticker.textContent = baseTicker; setTickerSpeed(); return; }
     if (m.mode === "full") {
       el.messageFullText.textContent = m.text;
       el.messageFull.classList.remove("hidden");
       el.ticker.textContent = baseTicker;
     } else {
-      el.ticker.textContent = m.text + (baseTicker ? "   •   " + baseTicker : "");
+      el.ticker.textContent = m.text + (baseTicker ? "   •   " + baseTicker : ""); setTickerSpeed();
     }
   }
 

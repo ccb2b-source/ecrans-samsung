@@ -59,9 +59,10 @@
     $("login").disabled = !configured;
 
     var s = state.settings;
-    $("brand").value = s.brand || ""; $("city").value = s.city || "";
-    $("latitude").value = s.latitude; $("longitude").value = s.longitude;
-    $("slideSeconds").value = s.slideSeconds; $("ticker").value = s.ticker || "";
+    function setVal(id, v) { var el = $(id); if (document.activeElement !== el) el.value = v; }
+    setVal("brand", s.brand || ""); setVal("city", s.city || "");
+    setVal("latitude", s.latitude); setVal("longitude", s.longitude);
+    setVal("slideSeconds", s.slideSeconds); setVal("ticker", s.ticker || "");
     $("catIt").checked = s.categories.it !== false;
     $("catIa").checked = s.categories.ia !== false;
     $("catAuto").checked = s.categories.auto !== false;
