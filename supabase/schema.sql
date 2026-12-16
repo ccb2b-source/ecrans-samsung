@@ -56,3 +56,26 @@ create policy "screens authenticated read"
 on public.signage_screens for select
 to authenticated
 using (true);
+
+-- Droits de base (sans eux : HTTP 401 PostgREST 42501 sur les TV).
+grant usage on schema public to anon, authenticated;
+grant select on public.signage_state to anon, authenticated;
+grant insert, update on public.signage_state to authenticated;
+grant select, insert, update on public.signage_screens to anon, authenticated;
+
+-- last_seen forcé à l'heure serveur à chaque heartbeat.
+create or replace function public.signage_screens_touch()
+returns trigger language plpgsql as $$
+begin new.last_seen := now(); return new; end; $$;
+drop trigger if exists signage_screens_touch on public.signage_screens;
+create trigger signage_screens_touch
+before insert or update on public.signage_screens
+for each row execute function public.signage_screens_touch();
+
+-- Écriture réservée au compte admin AVL InfoWall.
+drop policy if exists "state authenticated update" on public.signage_state;
+create policy "state admin update"
+on public.signage_state for update
+to authenticated
+using ((auth.jwt() ->> 'email') = 'ccb2beordering@gmail.com')
+with check ((auth.jwt() ->> 'email') = 'ccb2beordering@gmail.com');
