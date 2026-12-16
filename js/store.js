@@ -7,7 +7,7 @@
   function defaultState() {
     return {
       settings: {
-        brand: "Info Écrans",
+        brand: "AVL InfoWall",
         city: "Sala Al Jadida — Technopolis",
         latitude: 33.99102,
         longitude: -6.73368,
