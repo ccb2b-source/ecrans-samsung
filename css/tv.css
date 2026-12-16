@@ -82,3 +82,6 @@
 .side{display:flex;flex-direction:column;justify-content:center}
 .next{display:flex;flex-direction:column;justify-content:center;flex:1}
 .badge{align-self:flex-start}
+
+.next-img{width:100%;height:11vh;object-fit:cover;border-radius:6px;margin-bottom:1vh}
+.hero img{display:none!important}
