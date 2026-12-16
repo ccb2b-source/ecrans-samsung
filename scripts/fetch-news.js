@@ -40,7 +40,7 @@ function clean(value) {
   const stripped = String(value || "")
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/<[^>]+>/g, " ");
-  return decodeEntities(decodeEntities(stripped)).replace(/\s+/g, " ").trim();
+  return decodeEntities(decodeEntities(stripped)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 function tag(block, name) {
   const match = block.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
