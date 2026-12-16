@@ -74,6 +74,27 @@
     }, extra || {});
   }
 
+  window.__signageDiag = { sync: "en attente", at: 0, error: "" };
+  function xhr(method, url, hdrs, body) {
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open(method, url, true);
+      Object.keys(hdrs || {}).forEach(function (k) { x.setRequestHeader(k, hdrs[k]); });
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status >= 200 && x.status < 300) {
+          var data = null;
+          try { data = x.responseText ? JSON.parse(x.responseText) : null; } catch (e) {}
+          resolve({ ok: true, status: x.status, data: data });
+        } else reject(new Error("HTTP " + x.status));
+      };
+      x.onerror = function () { reject(new Error("réseau")); };
+      x.ontimeout = function () { reject(new Error("timeout")); };
+      x.timeout = 10000;
+      x.send(body || null);
+    });
+  }
+
   function pushRemote(state) {
     if (!supabaseConfigured()) return Promise.resolve(false);
     if (!sessionStorage.getItem("signage_access_token")) return Promise.resolve(false);
@@ -86,16 +107,16 @@
   }
 
   function pullRemote() {
-    if (!supabaseConfigured()) return Promise.resolve(null);
+    if (!supabaseConfigured()) { window.__signageDiag.sync = "non configuré"; return Promise.resolve(null); }
     var c = window.SIGNAGE_CONFIG;
-    return fetch(c.supabaseUrl + "/rest/v1/signage_state?id=eq.1&select=data", { headers: headers() })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (rows) {
+    return xhr("GET", c.supabaseUrl + "/rest/v1/signage_state?id=eq.1&select=data", headers())
+      .then(function (res) {
+        window.__signageDiag.sync = "OK";
+        window.__signageDiag.at = Date.now();
+        window.__signageDiag.error = "";
+        var rows = res.data;
         if (!rows || !rows[0] || !rows[0].data) return null;
         var remote = rows[0].data;
-        // Ne pas comparer avec l'horloge locale : si l'horloge de la TV
-        // est décalée, la comparaison rejette toutes les mises à jour.
-        // On applique dès que la version distante change.
         var seen = localStorage.getItem("signage_remote_seen");
         if (String(remote.updatedAt || 0) !== seen) {
           localStorage.setItem("signage_remote_seen", String(remote.updatedAt || 0));
@@ -104,7 +125,12 @@
           return remote;
         }
         return null;
-      }).catch(function () { return null; });
+      }).catch(function (e) {
+        window.__signageDiag.sync = "échec";
+        window.__signageDiag.error = e.message || "erreur";
+        window.__signageDiag.at = Date.now();
+        return null;
+      });
   }
 
   function heartbeat(screenId, currentTitle) {
@@ -116,11 +142,10 @@
     if (channel) channel.postMessage({ type: "screens" });
     if (supabaseConfigured()) {
       var c = window.SIGNAGE_CONFIG;
-      fetch(c.supabaseUrl + "/rest/v1/signage_screens", {
-        method: "POST",
-        headers: headers({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
-        body: JSON.stringify({ id: Number(screenId), current: currentTitle || "" })
-      }).catch(function () {});
+      xhr("POST", c.supabaseUrl + "/rest/v1/signage_screens",
+        headers({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+        JSON.stringify({ id: Number(screenId), current: currentTitle || "" })
+      ).catch(function () {});
     }
   }
 

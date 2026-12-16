@@ -11,7 +11,15 @@
   var el = {};
   ["brand","screenLabel","temp","weatherCity","weatherText","clock","date","hero","heroImg","heroContent","badge","title","summary","source","nextList","progressBar","ticker","messageBanner","messageFull","messageFullText"]
     .forEach(function (id) { el[id] = document.getElementById(id); });
-  el.screenLabel.textContent = preview ? "Aperçu backoffice" : "Écran " + screenId;
+  function renderDiag() {
+    var diag = window.__signageDiag || {};
+    var when = diag.at ? new Date(diag.at).toLocaleTimeString("fr-FR") : "--:--:--";
+    el.screenLabel.textContent = (preview ? "Aperçu backoffice" : "Écran " + screenId)
+      + " • v11 • synchro " + (diag.sync || "?") + " " + when
+      + (diag.error ? " (" + diag.error + ")" : "");
+  }
+  renderDiag();
+  setInterval(renderDiag, 2000);
 
   function categoryLabel(cat) {
     return { it: "IT", ia: "Intelligence artificielle", auto: "Automobile", custom: "Annonce" }[cat] || cat;
