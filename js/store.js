@@ -8,9 +8,9 @@
     return {
       settings: {
         brand: "Info Écrans",
-        city: "Rabat",
-        latitude: 34.0209,
-        longitude: -6.8416,
+        city: "Sala Al Jadida — Technopolis",
+        latitude: 33.99102,
+        longitude: -6.73368,
         slideSeconds: 15,
         ticker: "Bienvenue — Actualité IT, intelligence artificielle et automobile en continu",
         categories: { it: true, ia: true, auto: true }
