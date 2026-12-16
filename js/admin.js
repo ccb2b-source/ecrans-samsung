@@ -125,6 +125,10 @@
     state.commands.reloadAll = Date.now();
     save("Actualisation envoyée aux 4 écrans");
   };
+  $("clearCache").onclick = function () {
+    state.commands.clearCache = Date.now();
+    save("Cache vidé : les écrans rechargent la dernière version");
+  };
   $("saveSettings").onclick = function () {
     state.settings.brand = $("brand").value.trim() || "Info Écrans";
     state.settings.city = $("city").value.trim();

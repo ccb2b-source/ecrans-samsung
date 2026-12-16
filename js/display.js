@@ -97,10 +97,24 @@
     }
   }
 
+  function freshUrl() {
+    return location.pathname + "?screen=" + screenId + "&v=" + Date.now();
+  }
   function checkReload() {
     var c = state.commands || {};
+    // Vider le cache : on efface les données locales de l'app puis on
+    // recharge avec une URL unique, ce qui force le navigateur TV à
+    // retélécharger page, CSS et JS au lieu de servir son cache.
+    if ((c.clearCache || 0) > pageLoadedAt + 1000) {
+      try {
+        localStorage.removeItem("signage_state_v1");
+        localStorage.removeItem("signage_screens_v1");
+      } catch (e) {}
+      location.replace(freshUrl());
+      return;
+    }
     var at = Math.max(c.reloadAll || 0, (c.reload || {})[screenId] || 0);
-    if (at > pageLoadedAt + 1000) location.reload();
+    if (at > pageLoadedAt + 1000) location.replace(freshUrl());
   }
 
   function applyState(next) {
@@ -152,5 +166,7 @@
     if ((fresh.updatedAt || 0) !== (state.updatedAt || 0)) applyState(fresh);
   }, 2000);
   if (!preview) setInterval(function () { SignageStore.heartbeat(screenId, currentTitle); }, 10000);
+  // Auto-actualisation anti-cache toutes les 6 heures.
+  if (!preview) setTimeout(function () { location.replace(freshUrl()); }, 6 * 60 * 60 * 1000);
   SignageStore.pullRemote();
 })();
