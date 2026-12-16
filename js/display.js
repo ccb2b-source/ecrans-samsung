@@ -166,7 +166,7 @@
     if ((fresh.updatedAt || 0) !== (state.updatedAt || 0)) applyState(fresh);
   }, 2000);
   if (!preview) setInterval(function () { SignageStore.heartbeat(screenId, currentTitle); }, 10000);
-  // Auto-actualisation anti-cache toutes les 6 heures.
-  if (!preview) setTimeout(function () { location.replace(freshUrl()); }, 6 * 60 * 60 * 1000);
+  // Auto-actualisation anti-cache toutes les 3 heures.
+  if (!preview) setTimeout(function () { location.replace(freshUrl()); }, 3 * 60 * 60 * 1000);
   SignageStore.pullRemote();
 })();
