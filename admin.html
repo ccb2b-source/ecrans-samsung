@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>AVL InfoWall — Backoffice</title>
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body class="admin-body">
 <div class="wrap">
@@ -28,12 +28,12 @@
   <div class="grid">
     <section class="card">
       <h2>Envoyer un message</h2>
-      <label>Texte du message</label>
+      <label for="msgText">Texte du message</label>
       <textarea id="msgText" placeholder="Ex. Réunion déplacée à 15h00"></textarea>
       <div class="row">
-        <div><label>Affichage</label><select id="msgMode"><option value="banner">Barre défilante du bas</option><option value="full">Plein écran urgent</option></select></div>
-        <div><label>Écrans</label><select id="msgTarget"><option value="all">Les 4 écrans</option><option value="1">Écran P0</option><option value="2">Écran P1</option><option value="3">Écran P2</option><option value="4">Bureau IT</option></select></div>
-        <div><label>Durée</label><select id="msgDuration"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="3600">1 heure</option><option value="86400">24 heures</option></select></div>
+        <div><label for="msgMode">Affichage</label><select id="msgMode"><option value="banner">Barre défilante du bas</option><option value="full">Plein écran urgent</option></select></div>
+        <div><label for="msgTarget">Écrans</label><select id="msgTarget"><option value="all">Les 4 écrans</option><option value="1">Écran P0</option><option value="2">Écran P1</option><option value="3">Écran P2</option><option value="4">Bureau IT</option></select></div>
+        <div><label for="msgDuration">Durée</label><select id="msgDuration"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="3600">1 heure</option><option value="86400">24 heures</option></select></div>
       </div>
       <div class="row" style="margin-top:16px">
         <button class="btn" id="sendMsg">Envoyer maintenant</button>
@@ -52,16 +52,16 @@
   <div class="grid">
     <section class="card">
       <h2>Réglages d’affichage</h2>
-      <label>Nom affiché</label><input id="brand">
+      <label for="brand">Nom affiché</label><input id="brand">
       <div class="row">
-        <div><label>Ville météo</label><input id="city"></div>
-        <div><label>Durée par actualité (secondes)</label><input id="slideSeconds" type="number" min="5" max="120"></div>
+        <div><label for="city">Ville météo</label><input id="city"></div>
+        <div><label for="slideSeconds">Durée par actualité (secondes)</label><input id="slideSeconds" type="number" min="5" max="120"></div>
       </div>
       <div class="row">
-        <div><label>Latitude</label><input id="latitude" type="number" step="any"></div>
-        <div><label>Longitude</label><input id="longitude" type="number" step="any"></div>
+        <div><label for="latitude">Latitude</label><input id="latitude" type="number" step="any"></div>
+        <div><label for="longitude">Longitude</label><input id="longitude" type="number" step="any"></div>
       </div>
-      <label>Texte du bandeau défilant</label><textarea id="ticker"></textarea>
+      <label for="ticker">Texte du bandeau défilant</label><textarea id="ticker"></textarea>
       <label>Catégories</label>
       <div class="row">
         <label class="check"><input type="checkbox" id="catIt"> IT</label>
@@ -73,9 +73,9 @@
 
     <section class="card">
       <h2>Annonces personnalisées</h2>
-      <label>Titre</label><input id="slideTitle" placeholder="Ex. Bienvenue">
-      <label>Texte</label><textarea id="slideText" placeholder="Texte de l’annonce"></textarea>
-      <label>URL d’image (optionnel)</label><input id="slideImage" placeholder="https://…">
+      <label for="slideTitle">Titre</label><input id="slideTitle" placeholder="Ex. Bienvenue">
+      <label for="slideText">Texte</label><textarea id="slideText" placeholder="Texte de l’annonce"></textarea>
+      <label for="slideImage">URL d’image (optionnel)</label><input id="slideImage" placeholder="https://…">
       <button class="btn" id="addSlide" style="margin-top:14px">Ajouter à la rotation</button>
       <div id="slides"></div>
     </section>
@@ -86,8 +86,8 @@
     <div id="supabaseStatusCard" class="status-pill off">● Non connecté</div>
     <p class="muted" id="supabaseHelp"></p>
     <div class="row">
-      <div><label>E-mail admin</label><input id="email" type="email" autocomplete="username"></div>
-      <div><label>Mot de passe</label><input id="password" type="password" autocomplete="current-password"></div>
+      <div><label for="email">E-mail admin</label><input id="email" type="email" autocomplete="username"></div>
+      <div><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password"></div>
     </div>
     <div class="row" style="margin-top:14px">
       <button class="btn" id="login">Se connecter</button>
@@ -95,9 +95,9 @@
     </div>
   </section>
 </div>
-<div class="toast" id="toast"></div>
-<script src="js/config.js?v=20"></script>
-<script src="js/store.js?v=20"></script>
-<script src="js/admin.js?v=20"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/config.js?v=21"></script>
+<script src="js/store.js?v=21"></script>
+<script src="js/admin.js?v=21"></script>
 </body>
 </html>
