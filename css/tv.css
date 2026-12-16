@@ -90,3 +90,7 @@
 .weather .temp{margin-right:0;line-height:1;text-align:center}
 .weather .city{text-align:center;margin-top:.3vh}
 #weatherText{line-height:1.35;text-align:left}
+
+.wx{display:flex;align-items:center;justify-content:center}
+.wx-emoji{font-size:3.6vw;line-height:1;display:inline-block;animation:wxfloat 2.6s ease-in-out infinite alternate}
+@keyframes wxfloat{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
