@@ -15,7 +15,7 @@
     var diag = window.__signageDiag || {};
     var when = diag.at ? new Date(diag.at).toLocaleTimeString("fr-FR") : "--:--:--";
     el.screenLabel.textContent = (preview ? "Aperçu backoffice" : ["Écran P0","Écran P1","Écran P2","Bureau IT"][Number(screenId)-1] || "Écran " + screenId)
-      + " • v17 • synchro " + (diag.sync || "?") + " " + when
+      + " • v18 • synchro " + (diag.sync || "?") + " " + when
       + (diag.error ? " (" + diag.error + ")" : "");
   }
   renderDiag();
