@@ -68,3 +68,7 @@
 .brand{display:flex;align-items:center}
 .brand-logo{height:4.6vh;width:auto;vertical-align:middle}
 #brandName{line-height:1}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between}
+.topbar>*{flex:1}
+.weather{margin:0 auto;justify-content:center}
+.clockbox{text-align:right}
