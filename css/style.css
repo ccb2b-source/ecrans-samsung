@@ -103,3 +103,16 @@ textarea{min-height:84px;resize:vertical}
 
 .brand{display:inline-block;border:2px solid #fff;padding:.6vh 1.2vw;letter-spacing:.06em}
 .side h2{letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+
+.wx{width:4.6vw;height:4.6vw;margin-right:1vw;position:relative;flex:none}
+.wx svg{width:100%;height:100%;overflow:visible}
+.wx-rays{transform-origin:32px 32px;animation:wxspin 14s linear infinite}
+.wx-cloud{animation:wxdrift 3.2s ease-in-out infinite alternate}
+.wx-mini-sun{position:absolute;left:-.6vw;top:-.8vw;width:2.6vw;height:2.6vw}
+.wx-drop{animation:wxfall 1s linear infinite}
+.wx-drop.d2{animation-delay:.33s}.wx-drop.d3{animation-delay:.66s}
+.wx-bolt{animation:wxflash 1.4s steps(2) infinite}
+@keyframes wxspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes wxdrift{from{transform:translateX(-2px)}to{transform:translateX(3px)}}
+@keyframes wxfall{0%{transform:translateY(-3px);opacity:0}35%{opacity:1}100%{transform:translateY(5px);opacity:0}}
+@keyframes wxflash{0%,55%{opacity:1}60%,100%{opacity:.25}}
