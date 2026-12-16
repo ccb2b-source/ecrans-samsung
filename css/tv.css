@@ -94,3 +94,7 @@
 .wx{display:flex;align-items:center;justify-content:center}
 .wx-emoji{font-size:3.6vw;line-height:1;display:inline-block;animation:wxfloat 2.6s ease-in-out infinite alternate}
 @keyframes wxfloat{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+.next{position:relative;overflow:hidden}
+.next-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;margin:0;border-radius:0;z-index:0}
+.next:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(6,21,43,.45),rgba(6,21,43,.88));z-index:1}
+.next .cat,.next .title{position:relative;z-index:2;text-shadow:0 1px 6px rgba(0,0,0,.7)}
