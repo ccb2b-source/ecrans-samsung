@@ -160,7 +160,7 @@
   setInterval(tickClock, 1000);
   setInterval(loadWeather, 30 * 60 * 1000);
   setInterval(loadNews, 10 * 60 * 1000);
-  setInterval(function () { SignageStore.pullRemote(); }, 5000);
+  setInterval(function () { SignageStore.pullRemote(); }, 2000);
   // Secours synchro : certains navigateurs TV ne livrent ni l'événement
   // storage ni BroadcastChannel entre onglets. On relit l'état local
   // toutes les 2 secondes et on applique s'il a changé.
