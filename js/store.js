@@ -66,7 +66,7 @@
 
   function headers(extra) {
     var c = window.SIGNAGE_CONFIG;
-    var token = sessionStorage.getItem("signage_access_token");
+    var token = sessionStorage.getItem("signage_access_token") || c.supabaseAnonKey;
     var h = {
       "apikey": c.supabaseAnonKey,
       "Content-Type": "application/json"
