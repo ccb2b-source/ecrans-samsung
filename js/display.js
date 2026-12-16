@@ -87,13 +87,16 @@
       && Date.now() >= (m.startsAt || 0) && Date.now() <= (m.endsAt || Infinity);
     el.messageBanner.classList.add("hidden");
     el.messageFull.classList.add("hidden");
-    if (!active) return;
+    // Plus de bandeau orange : le message défile dans la barre du bas,
+    // avant le texte habituel du bandeau défilant.
+    var baseTicker = state.settings.ticker || "";
+    if (!active) { el.ticker.textContent = baseTicker; return; }
     if (m.mode === "full") {
       el.messageFullText.textContent = m.text;
       el.messageFull.classList.remove("hidden");
+      el.ticker.textContent = baseTicker;
     } else {
-      el.messageBanner.textContent = m.text;
-      el.messageBanner.classList.remove("hidden");
+      el.ticker.textContent = m.text + (baseTicker ? "   •   " + baseTicker : "");
     }
   }
 
