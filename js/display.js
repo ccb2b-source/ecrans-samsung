@@ -22,7 +22,7 @@
   setInterval(renderDiag, 2000);
 
   function categoryLabel(cat) {
-    return { it: "IT", ia: "Intelligence artificielle", auto: "Automobile", custom: "Annonce" }[cat] || cat;
+    return { it: "IT", ia: "Intelligence artificielle", auto: "Mobilité", custom: "Annonce" }[cat] || cat;
   }
 
   function playlist() {

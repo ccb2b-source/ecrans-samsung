@@ -12,7 +12,7 @@
         latitude: 33.99102,
         longitude: -6.73368,
         slideSeconds: 15,
-        ticker: "Bienvenue — Actualité IT, intelligence artificielle et automobile en continu",
+        ticker: "Bienvenue — Actualité IT, intelligence artificielle et mobilité en continu",
         categories: { it: true, ia: true, auto: true }
       },
       message: null,
