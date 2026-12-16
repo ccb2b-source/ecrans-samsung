@@ -10,13 +10,27 @@ const SOURCES = [
   { category: "auto", source: "Caradisiac", url: "https://www.caradisiac.com/rss.xml" }
 ];
 
+const NAMED_ENTITIES = {
+  amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ",
+  rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", hellip: "…",
+  laquo: "«", raquo: "»", ndash: "–", mdash: "—", deg: "°",
+  eacute: "é", egrave: "è", ecirc: "ê", euml: "ë", agrave: "à",
+  acirc: "â", ccedil: "ç", icirc: "î", iuml: "ï", ocirc: "ô",
+  ugrave: "ù", ucirc: "û", uuml: "ü", oelig: "œ", euro: "€"
+};
+function decodeEntities(text) {
+  return text
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&([a-zA-Z]+);/g, (match, name) =>
+      Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : match);
+}
 function clean(value) {
-  return String(value || "")
+  // Deux passages : certains flux double-encodent (&amp;#8217;).
+  const stripped = String(value || "")
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ").trim();
+    .replace(/<[^>]+>/g, " ");
+  return decodeEntities(decodeEntities(stripped)).replace(/\s+/g, " ").trim();
 }
 function tag(block, name) {
   const match = block.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
