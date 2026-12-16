@@ -1,7 +1,7 @@
 // Configuration du prototype.
-// Laisser vide = mode démo local (même navigateur uniquement).
-// Remplir après création du projet Supabase = messages entre appareils.
+// Supabase branché le 2026-12-16 : messages entre appareils.
+// Clé publishable = clé publique navigateur, protégée par RLS.
 window.SIGNAGE_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://baqiuiihxmesuiokrzuo.supabase.co",
+  supabaseAnonKey: "sb_publishable_suKioaazQzxpzxN_gUrK5Q_t6mfwjFF"
 };
