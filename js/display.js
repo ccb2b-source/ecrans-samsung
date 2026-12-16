@@ -157,6 +157,9 @@
     var cloud = '<svg viewBox="0 0 64 64"><g class="wx-cloud" fill="#fff">'
       + '<circle cx="24" cy="38" r="12"/><circle cx="40" cy="32" r="15"/>'
       + '<rect x="14" y="36" width="38" height="14" rx="7"/></g></svg>';
+    var moon = '<svg viewBox="0 0 64 64"><path d="M42 8a24 24 0 1 0 14 34A27 27 0 0 1 42 8z" fill="#ffd400"/></svg>';
+    if (kind === "moon") return moon;
+    if (kind === "partly-night") return '<div class="wx-mini-sun">' + moon + '</div>' + cloud;
     if (kind === "sun") return sun;
     if (kind === "partly") return '<div class="wx-mini-sun">' + sun + '</div>' + cloud;
     if (kind === "cloud" || kind === "fog") return cloud;
@@ -173,11 +176,12 @@
     var s = state.settings;
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(s.latitude)
       + "&longitude=" + encodeURIComponent(s.longitude)
-      + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto";
+      + "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=auto";
     fetch(url).then(function (r) { return r.json(); }).then(function (d) {
       el.temp.textContent = Math.round(d.current.temperature_2m) + "°C";
       var wc = d.current.weather_code;
-      var wx = wc === 0 ? "sun" : wc <= 2 ? "partly" : wc === 3 ? "cloud"
+      var night = d.current.is_day === 0;
+      var wx = wc === 0 ? (night ? "moon" : "sun") : wc <= 2 ? (night ? "partly-night" : "partly") : wc === 3 ? "cloud"
         : (wc === 45 || wc === 48) ? "fog"
         : (wc >= 71 && wc <= 77) || wc === 85 || wc === 86 ? "snow"
         : wc >= 95 ? "storm" : "rain";
